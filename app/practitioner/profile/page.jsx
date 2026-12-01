@@ -12,6 +12,7 @@ import { refreshAccount } from '../../../lib/account';
 import { AVATAR_BUCKET, avatarPath, initialsOf } from '../../../lib/avatar';
 import { PractitionerCard } from '../../components/Home';
 import { SPECIALTIES } from '../../../lib/specialties';
+import { describeNext } from '../../../lib/availability';
 
 export default function PractitionerProfile() {
   const router = useRouter();
@@ -35,6 +36,9 @@ export default function PractitionerProfile() {
   const [practitionerType, setPractitionerType] = useState('');
   const [registrationNumber, setRegistrationNumber] = useState('');
   const [saved, setSaved] = useState(false);
+  // Raised on every successful save, so the picture box can drop its reminder.
+  const [savedTick, setSavedTick] = useState(0);
+  const [nextTime, setNextTime] = useState('');
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -60,6 +64,7 @@ export default function PractitionerProfile() {
         setVerified(!!profile.verified);
         setPractitionerType(profile.practitioner_type || '');
         setRegistrationNumber(profile.registration_number || '');
+        setNextTime(describeNext(profile.availability, new Date()));
       }
       setLoading(false);
     }
@@ -103,6 +108,7 @@ export default function PractitionerProfile() {
       setError('We could not save your profile just now. Please try again.');
     } else {
       setSaved(true);
+      setSavedTick((n) => n + 1);
       // The header shows your name, so tell it the name may have changed.
       refreshAccount();
     }
@@ -128,6 +134,7 @@ export default function PractitionerProfile() {
     name: name || 'Your name', firm: firm || 'Your firm', title: practitionerType || 'Category not set',
     verified, suburb: address || 'Address not set', bio, tags,
     avatar_url: avatarUrl, initials: initialsOf(name), contact_preference: contactPreference,
+    next: nextTime,
   };
 
   return (
@@ -200,7 +207,7 @@ export default function PractitionerProfile() {
                   ))}
                 </div>
 
-                <PhotoUpload value={avatarUrl} name={name} upload={uploadAvatar} onChange={setAvatarUrl} />
+                <PhotoUpload value={avatarUrl} name={name} upload={uploadAvatar} onChange={setAvatarUrl} savedTick={savedTick} />
 
                 {error && <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{error}</p>}
 

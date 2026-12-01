@@ -58,6 +58,8 @@ export default function AdminPage() {
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null); // { type: 'ok' | 'error', text }
+  // Raised on every successful save, so the picture box can drop its reminder.
+  const [savedTick, setSavedTick] = useState(0);
 
   // A fresh token for every call, so a long session does not use an expired one.
   const authHeaders = useCallback(async () => {
@@ -137,6 +139,7 @@ export default function AdminPage() {
       setRows((list) => list.map((r) => (r.id === selectedId ? { ...r, ...body.practitioner } : r)));
       setDraft(draftFrom(body.practitioner));
       setMessage({ type: 'ok', text: 'Saved.' });
+      setSavedTick((n) => n + 1);
     } catch {
       setMessage({ type: 'error', text: 'Could not save that. Check your connection and try again.' });
     } finally {
@@ -286,6 +289,7 @@ export default function AdminPage() {
                   name={draft.name}
                   upload={uploadPicture}
                   onChange={(url) => set('avatar_url', url)}
+                  savedTick={savedTick}
                 />
 
                 <label className="ar-checkbox-row" style={{ marginBottom: '1.25rem' }}>

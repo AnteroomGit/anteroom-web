@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { CalendarClock, ShieldCheck, ShieldAlert, ArrowRight, CheckCircle2, Circle, User, Calendar, Lock, MessageCircle, Camera, PenLine, MapPin, Tag } from 'lucide-react';
+import { CalendarClock, ShieldCheck, ShieldAlert, ArrowRight, CheckCircle2, Circle, User, Calendar, Lock, MessageCircle, Camera, PenLine, MapPin, Tag, Clock } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import PractitionerAccountNav from '../../components/PractitionerAccountNav';
 import { supabase } from '../../../lib/supabase';
+import { hasSavedAvailability } from '../../../lib/availability';
 
 export default function PractitionerDashboard() {
   const router = useRouter();  const [loading, setLoading] = useState(true);
@@ -27,13 +28,16 @@ export default function PractitionerDashboard() {
 
       const today = new Date().toISOString().slice(0, 10);
 
-      const [{ data: profile }, { data: upcoming }] = await Promise.all([
+      const [{ data: profile }, { data: upcoming }, { data: availabilityRow, error: availabilityError }] = await Promise.all([
         supabase.from('practitioners').select('name, verified, bio, suburb, tags, specialties, avatar_url').eq('id', user.id).maybeSingle(),
         supabase.from('appointments')
           .select('id, slot_time, appointment_date, financial_report, clients(first_name, last_name)')
           .eq('practitioner_id', user.id)
           .gte('appointment_date', today)
           .order('appointment_date', { ascending: true }),
+        // Asked on its own, so a missing availability column can never stop the
+        // rest of the dashboard from loading. If it fails, that step is left out.
+        supabase.from('practitioners').select('availability').eq('id', user.id).maybeSingle(),
       ]);
 
       if (profile) {
@@ -44,6 +48,7 @@ export default function PractitionerDashboard() {
           address: !!profile.suburb,
           specialties: (profile.tags || []).length > 0 || (profile.specialties || []).length > 0,
           photo: !!profile.avatar_url,
+          ...(availabilityError ? {} : { availability: hasSavedAvailability(availabilityRow?.availability) }),
         });
       }
 
@@ -141,7 +146,8 @@ export default function PractitionerDashboard() {
               { key: 'bio', label: 'Write a short bio', sub: 'A few lines on how you work', icon: PenLine },
               { key: 'address', label: 'Set your firm address', sub: 'Shown so directors know where you are', icon: MapPin },
               { key: 'specialties', label: 'Select your specialties', sub: 'What you actually take on', icon: Tag },
-            ];
+              { key: 'availability', label: 'Set when you are available', sub: 'Choose the times directors can ask for', icon: Clock, href: '/practitioner/availability' },
+            ].filter((item) => profileChecklist[item.key] !== undefined);
             const doneCount = items.filter((item) => profileChecklist[item.key]).length;
             return (
               <div className="ar-card" style={{ marginBottom: '1.25rem', padding: 0, gap: 0 }}>
@@ -169,7 +175,7 @@ export default function PractitionerDashboard() {
                       </div>
                       {done
                         ? <CheckCircle2 size={24} style={{ color: 'var(--sage)', flexShrink: 0 }} />
-                        : <a href="/practitioner/profile" className="ar-btn-ghost" style={{ width: 'auto', padding: '0.4rem 0.9rem', fontSize: 'var(--text-sm)', textDecoration: 'none' }}>Add</a>}
+                        : <a href={item.href || '/practitioner/profile'} className="ar-btn-ghost" style={{ width: 'auto', padding: '0.4rem 0.9rem', fontSize: 'var(--text-sm)', textDecoration: 'none' }}>Add</a>}
                     </div>
                   );
                 })}

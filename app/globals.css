@@ -564,6 +564,39 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
   .ar-profile-grid { grid-template-columns: minmax(0, 1fr); }
   .ar-profile-preview { position: static; max-width: 420px; }
 }
+/* Practitioner availability: weekly hours, call settings and time away. */
+.ar-avail-week, .ar-avail-away { border: none; padding: 0; margin: 0 0 var(--space-5); min-width: 0; }
+.ar-avail-week legend, .ar-avail-away legend { padding: 0; margin-bottom: 0.2rem; }
+.ar-avail-row {
+  display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: var(--space-3);
+  padding: 0.5rem 0; border-top: 1px solid var(--line);
+}
+.ar-avail-week legend + .ar-avail-row { border-top: none; }
+.ar-avail-day { display: flex; align-items: center; gap: 0.6rem; font-size: var(--text-base); font-weight: 600; cursor: pointer; }
+.ar-avail-day input { flex: none; width: 1.1rem; height: 1.1rem; margin: 0; }
+.ar-avail-times { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.ar-avail-times .ar-select { width: auto; min-width: 7.5rem; }
+.ar-avail-off { color: var(--ink-soft); font-size: var(--text-sm); }
+@media (max-width: 520px) { .ar-avail-row { grid-template-columns: 1fr; gap: 0.4rem; } }
+.ar-avail-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-4); margin-bottom: var(--space-5); }
+.ar-avail-hint { font-size: var(--text-xs); color: var(--ink-soft); margin: 0.35rem 0 0; line-height: 1.5; }
+.ar-avail-away-list { list-style: none; padding: 0; margin: 0 0 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.ar-avail-away-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 0.4rem 0.4rem 0.4rem 0.75rem; font-size: var(--text-sm);
+}
+.ar-avail-away-form { display: flex; align-items: flex-end; gap: 0.6rem; flex-wrap: wrap; }
+.ar-avail-away-form label { display: flex; flex-direction: column; gap: 0.25rem; font-size: var(--text-sm); font-weight: 600; }
+.ar-avail-away-form .ar-input { width: auto; }
+.ar-avail-problems { list-style: none; padding: 0; margin: 0 0 1rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: var(--text-sm); }
+.ar-avail-problems .error { color: var(--clay); }
+.ar-avail-problems .warning { color: var(--amber); }
+.ar-avail-next { font-weight: 600; margin: 0; font-size: var(--text-sm); color: var(--brand); }
+.ar-avail-preview-list { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-direction: column; gap: 0.3rem; font-size: var(--text-sm); }
+.ar-avail-preview-list { gap: 0.55rem; }
+.ar-avail-preview-list li { display: flex; flex-direction: column; }
+.ar-avail-preview-list li span { white-space: nowrap; color: var(--ink-soft); }
+
 .ar-account-nav { display: flex; flex-direction: column; gap: 0.2rem; }
 .ar-account-nav a, .ar-account-nav button {
   text-align: left; background: transparent; border: none; padding: 0.55rem 0.7rem; border-radius: var(--radius-sm);

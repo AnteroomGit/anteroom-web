@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useId, useSyncExternalStore } from 'react';
+import { useState, useEffect, useId, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, ShieldCheck, Clock, Check } from 'lucide-react';
 import Footer from './Footer';
@@ -13,6 +13,19 @@ import { GUIDES } from '../../lib/guides';
 import { supabase } from '../../lib/supabase';
 import { ensureClientRow } from '../../lib/ensureClient';
 import { initialsOf } from '../../lib/avatar';
+import {
+  MAX_DAYS_AHEAD,
+  describeNext,
+  nextAvailable,
+  nextOpenDate,
+  earliestDate,
+  latestDate,
+  dayStatus,
+  slotsForDate,
+  timeZoneCity,
+  formatDayLong,
+  weekdayName,
+} from '../../lib/availability';
 import { refreshAccount } from '../../lib/account';
 import { PENDING_BOOKING_KEY, PENDING_CLASS, PENDING_TIMEOUT_MS, readSessionHint } from '../../lib/sessionHint';
 import dynamic from 'next/dynamic';
@@ -31,6 +44,9 @@ const PractitionerMap = dynamic(() => import('./PractitionerMap'), { ssr: false 
 const TYPES = ['All', 'Liquidator'];
 
 const NOTICE_OPTIONS = ['Director Penalty Notice', 'Garnishee notice', 'Statutory demand', 'Not sure'];
+
+// What the results list needs to know about each verified practitioner.
+const PRACTITIONER_COLUMNS = 'id, name, firm, practitioner_type, suburb, lat, lng, tags, specialties, bio, avatar_url, phone, contact_preference, verified';
 
 
 const QUICK_LINKS = [
@@ -845,28 +861,56 @@ function ResultsScreen({ type, setType, onBook, result, returning, onStartNew, p
   );
 }
 
-const TIME_SLOTS = ['9:00 AM', '11:30 AM', '2:00 PM', '4:15 PM'];
-
-// Tomorrow's date in the visitor's own time zone, as the "YYYY-MM-DD" text a
-// date field wants. (toISOString uses UTC, which for most of an Australian
-// morning is still yesterday.)
-function localTomorrowISO() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${month}-${day}`;
+// Why a date cannot be asked for, in words a director can act on.
+function whyNotThisDate(status, name, date, earliest) {
+  switch (status) {
+    case 'too-soon':
+      return `That date is too soon. The earliest is ${formatDayLong(earliest)}.`;
+    case 'too-far':
+      return `Please pick a date within the next ${MAX_DAYS_AHEAD} days.`;
+    case 'closed':
+      return `${name} does not take requests on ${weekdayName(date)}s.`;
+    case 'away':
+      return `${name} is away on that date.`;
+    case 'full':
+      return 'There are no times left on that date.';
+    default:
+      return 'Please pick a valid date.';
+  }
 }
 
 // Asking for a time is a request, not a booking. The practitioner has not
-// agreed to anything yet, and the times below are not their real diary, so
-// the screen says so plainly.
+// agreed to anything yet, so the screen says so plainly. The times on offer
+// are the hours the practitioner chose (see lib/availability.js), or the
+// default hours until they have chosen some.
 function BookingScreen({ practitioner, onConfirm, onBack, restored }) {
   const dateId = useId();
   const timeLabelId = useId();
   const [slot, setSlot] = useState(null);
   const [date, setDate] = useState('');
-  const tomorrow = localTomorrowISO();
+  // Fixed when the screen opens, so the times on offer do not shift while
+  // someone is choosing.
+  const [now] = useState(() => new Date());
+  const hours = practitioner.availability;
+  const next = useMemo(() => nextAvailable(hours, now), [hours, now]);
+  const minDate = earliestDate(hours, now);
+  const maxDate = latestDate(hours, now);
+  const status = date ? dayStatus(hours, date, now) : null;
+  const slots = status === 'ok' ? slotsForDate(hours, date, now) : [];
+  const jumpTo = status && status !== 'ok' ? nextOpenDate(hours, status === 'too-far' ? '' : date, now) : null;
+  const ready = Boolean(slot && date && status === 'ok' && slots.includes(slot));
+
+  function pickDate(value) {
+    setDate(value);
+    // Keep the chosen time only if the new day offers it too.
+    if (slot && !slotsForDate(hours, value, now).includes(slot)) setSlot(null);
+  }
+
+  function chooseEarliest() {
+    setDate(next.dateISO);
+    setSlot(next.label);
+  }
+
   return (
     <div className="ar-section" style={{ maxWidth: 520 }}>
       <button className="ar-btn-ghost" style={{ marginBottom: '1rem' }} onClick={onBack}>&larr; Back to results</button>
@@ -890,30 +934,75 @@ function BookingScreen({ practitioner, onConfirm, onBack, restored }) {
         Tell us when you would like to talk. This is a preference only. {practitioner.name} will
         contact you to confirm a time, and nothing is booked until they do.
       </p>
-      <label className="ar-label" htmlFor={dateId}>Preferred date</label>
-      <input
-        id={dateId} type="date" className="ar-input" value={date} min={tomorrow}
-        onChange={(e) => setDate(e.target.value)}
-        style={{ marginBottom: '1.25rem', maxWidth: 200 }}
-      />
-      <p className="ar-label" id={timeLabelId}>Preferred time</p>
-      <div role="group" aria-labelledby={timeLabelId} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.6rem', marginBottom: '1.25rem' }}>
-        {TIME_SLOTS.map((s) => (
-          <div
-            key={s} role="button" tabIndex={0} aria-pressed={slot === s}
-            className={`ar-slot ${slot === s ? 'active' : ''}`}
-            onClick={() => setSlot(s)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSlot(s); }
-            }}
-          >
-            {s}
+
+      {!next ? (
+        <div className="ar-card" role="status" style={{ borderLeft: '3px solid var(--amber)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>
+            {practitioner.name} has no open times in the next {MAX_DAYS_AHEAD} days. Please go back and
+            choose another practitioner.
+          </p>
+        </div>
+      ) : (
+        <>
+          <div className="ar-card" style={{ marginBottom: '1.25rem', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--text-sm)', color: 'var(--brand)' }}>
+              <Clock size={16} aria-hidden="true" />
+              <span>Earliest: <strong>{formatDayLong(next.dateISO)} at {next.label}</strong></span>
+            </div>
+            <button type="button" className="ar-btn-ghost" style={{ width: 'auto', padding: '0.4rem 0.9rem', fontSize: 'var(--text-sm)' }} onClick={chooseEarliest}>
+              Use this time
+            </button>
           </div>
-        ))}
-      </div>
-      <button className="ar-btn-primary" disabled={!slot || !date} style={{ opacity: slot && date ? 1 : 0.5 }} onClick={() => onConfirm(slot, date)}>
-        Continue
-      </button>
+
+          <label className="ar-label" htmlFor={dateId}>Preferred date</label>
+          <input
+            id={dateId} type="date" className="ar-input" value={date} min={minDate} max={maxDate}
+            onChange={(e) => pickDate(e.target.value)}
+            style={{ marginBottom: status && status !== 'ok' ? '0.6rem' : '1.25rem', maxWidth: 200 }}
+          />
+          {status && status !== 'ok' && (
+            <div role="status" style={{ fontSize: 'var(--text-sm)', color: 'var(--amber)', margin: '0 0 1.25rem', lineHeight: 1.5 }}>
+              {whyNotThisDate(status, practitioner.name, date, next.dateISO)}
+              {jumpTo && (
+                <>
+                  {' '}
+                  <button type="button" className="ar-btn-ghost" style={{ width: 'auto', padding: '0.2rem 0.7rem', fontSize: 'var(--text-sm)', marginLeft: '0.25rem' }} onClick={() => pickDate(jumpTo)}>
+                    Show {formatDayLong(jumpTo)}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
+
+          <p className="ar-label" id={timeLabelId}>Preferred time</p>
+          {status === 'ok' ? (
+            <div role="group" aria-labelledby={timeLabelId} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))', gap: '0.6rem', marginBottom: '0.6rem' }}>
+              {slots.map((s) => (
+                <div
+                  key={s} role="button" tabIndex={0} aria-pressed={slot === s}
+                  className={`ar-slot ${slot === s ? 'active' : ''}`}
+                  onClick={() => setSlot(s)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSlot(s); }
+                  }}
+                >
+                  {s}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', margin: '0 0 0.6rem' }}>
+              {date ? 'Pick another date to see times.' : 'Pick a date to see the times that are open.'}
+            </p>
+          )}
+          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', margin: '0 0 1.25rem' }}>
+            Times are in {timeZoneCity(hours)} time.
+          </p>
+          <button className="ar-btn-primary" disabled={!ready} style={{ opacity: ready ? 1 : 0.5 }} onClick={() => onConfirm(slot, date)}>
+            Continue
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -990,6 +1079,8 @@ function PortalScreen({ practitioner, onDone, onBack }) {
 
 function ConfirmedScreen({ practitioner, slot, date, onHome }) {
   const when = [formatPreferredDate(date), slot].filter(Boolean).join(' at ');
+  // The time is on the practitioner's clock, which may not be the director's.
+  const zoneNote = slot ? ` (${timeZoneCity(practitioner.availability)} time)` : '';
   return (
     <div className="ar-section" style={{ maxWidth: 480, textAlign: 'center' }}>
       <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-md)', background: 'var(--sage-tint)', color: 'var(--sage)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
@@ -998,7 +1089,7 @@ function ConfirmedScreen({ practitioner, slot, date, onHome }) {
       <h2>Request sent</h2>
       <p style={{ fontSize: 'var(--text-base)', color: 'var(--ink-soft)', marginBottom: '1rem', lineHeight: 1.6 }}>
         Your request and answers have gone to {practitioner.name}, {practitioner.firm}.
-        {when ? ` You asked for ${when}.` : ''} That is a preference, so nothing is booked until
+        {when ? ` You asked for ${when}${zoneNote}.` : ''} That is a preference, so nothing is booked until
         they confirm a time with you.
       </p>
       <p style={{ fontSize: 'var(--text-base)', color: 'var(--ink-soft)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
@@ -1203,12 +1294,25 @@ export default function Page() {
         // the pending-booking lookup just below has real data to search,
         // and setPractitioners() still runs so the rest of the render tree
         // (ResultsScreen, the booking screen) gets it too.
-        const { data: fetchedPractitioners } = await supabase
+        let { data: fetchedPractitioners, error: fetchError } = await supabase
           .from('practitioners')
-          .select('id, name, firm, practitioner_type, suburb, lat, lng, tags, specialties, bio, avatar_url, phone, contact_preference, verified')
+          .select(`${PRACTITIONER_COLUMNS}, availability`)
           .eq('verified', true);
+        if (fetchError) {
+          // A release and its database change are applied separately. If the
+          // availability column is not there yet, ask again without it, so a
+          // missing column can never hide every practitioner.
+          console.error('Could not load practitioners with their hours, trying without:', fetchError);
+          ({ data: fetchedPractitioners } = await supabase
+            .from('practitioners')
+            .select(PRACTITIONER_COLUMNS)
+            .eq('verified', true));
+        }
+        const rightNow = new Date();
         const livePractitioners = (fetchedPractitioners || []).map((p) => ({
           ...p,
+          // Shown on the card only for practitioners who have saved their own hours.
+          next: describeNext(p.availability, rightNow),
           // The signup form stores the full descriptive label (good for
           // display, e.g. "Registered Liquidator / SBR Practitioner" as a
           // credential), but the results page's filter chips use the

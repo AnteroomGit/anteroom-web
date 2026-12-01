@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 import { rateLimit, clientIp, tooMany } from '../../../lib/rateLimit';
 
-// Uses the service role specifically because RLS revokes UPDATE on
-// practitioners.verified from the authenticated role (see the schema
-// comment on that revoke for why). This route is the one legitimate way
-// the verified flag gets set from the application; everything else,
-// browser dev tools included, is blocked from touching that column.
+// Uses the service role specifically because a browser request (the
+// authenticated role) is not allowed to change practitioners.verified. A
+// trigger puts the old value back (supabase-migrations/2026-12-02_protect_verified.sql).
+// This route is the one legitimate way the verified flag gets set from the
+// application; everything else, browser dev tools included, is blocked from
+// touching that column.
 //
 // Created on first use rather than when the file loads, so a missing
 // setting cannot break the build.

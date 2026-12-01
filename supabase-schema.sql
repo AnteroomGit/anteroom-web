@@ -307,6 +307,11 @@ alter table practitioners add constraint practitioners_registration_number_uniqu
 -- exactly as writable as before. Only a service-role context (the new
 -- verify-registration route below, or Jack directly in the dashboard)
 -- can set verified from here on.
+--
+-- CORRECTION (2026-12-02): this line alone does not hold. Supabase gives
+-- logged-in users a table-wide update right, and removing one column does
+-- nothing while that exists. The real protection is the trigger in
+-- supabase-migrations/2026-12-02_protect_verified.sql. Run that file too.
 revoke update (verified) on public.practitioners from authenticated;
 
 -- The original appointments table (from the very start of this project)

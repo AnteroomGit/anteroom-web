@@ -239,11 +239,12 @@ test('a card shows a picture or initials (never nothing), the bio, and the map g
   assert.match(home, /<PractitionerAvatar /);
   assert.ok(!/e\.target\.style\.display = 'none'/.test(home), 'a broken picture must fall back to initials, not vanish');
   assert.match(home, /className="ar-card-bio"/);
-  const select = home.match(/\.select\('([^']*verified)'\)\s*\.eq\('verified', true\)/);
-  assert.ok(select, 'the directors list query should be findable');
+  const columns = home.match(/const PRACTITIONER_COLUMNS = '([^']*verified)';/);
+  assert.ok(columns, 'the directors list columns should be findable');
   for (const column of ['lat', 'lng', 'avatar_url', 'bio']) {
-    assert.ok(select[1].split(/,\s*/).includes(column), `the directors list should ask for ${column}`);
+    assert.ok(columns[1].split(/,\s*/).includes(column), `the directors list should ask for ${column}`);
   }
+  assert.match(home, /\.select\(`\$\{PRACTITIONER_COLUMNS\}, availability`\)\s*\.eq\('verified', true\)/);
   const avatar = read('app/components/PractitionerAvatar.jsx');
   assert.match(avatar, /setFailed\(true\)/);
   assert.match(avatar, /initialsOf\(name\)/);
@@ -268,6 +269,205 @@ test('the avatars storage migration comes with a rollback', () => {
   assert.match(sql, /\(storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
   assert.match(sql, /file_size_limit/);
   assert.match(sql, /allowed_mime_types/);
+});
+
+test('availability: weekly hours become the times a director can ask for', async () => {
+  const A = await loadLib('lib/availability.js');
+  const { cleanSlot } = await loadLib('lib/requestAlert.js');
+  // 12:00 PM on Wednesday 2 December 2026 in Melbourne (daylight saving, UTC+11).
+  const now = new Date('2026-12-02T01:00:00Z');
+
+  // Never saved: Monday to Friday, 9 to 5, half-hour calls, a day's notice.
+  assert.equal(A.DEFAULT_HOURS_TEXT, 'Monday to Friday, 9:00 AM to 5:00 PM');
+  const defaults = A.normalizeAvailability(null);
+  for (const day of ['mon', 'tue', 'wed', 'thu', 'fri']) assert.deepEqual(defaults.weekly[day], [{ start: '09:00', end: '17:00' }]);
+  assert.deepEqual([defaults.weekly.sat, defaults.weekly.sun], [[], []]);
+  assert.equal(defaults.slotMinutes, 30);
+  assert.equal(defaults.noticeHours, 24);
+
+  // The first day starts after the notice period. The next is the full day.
+  assert.equal(A.earliestDate(null, now), '2026-12-03');
+  assert.deepEqual(A.slotsForDate(null, '2026-12-03', now).slice(0, 2), ['12:00 PM', '12:30 PM']);
+  const friday = A.slotsForDate(null, '2026-12-04', now);
+  assert.equal(friday.length, 16);
+  assert.equal(friday[0], '9:00 AM');
+  assert.equal(friday[15], '4:30 PM');
+
+  // Each date that is not on offer says why.
+  assert.deepEqual(A.slotsForDate(null, '2026-12-05', now), []);
+  assert.equal(A.dayStatus(null, '2026-12-05', now), 'closed');
+  assert.equal(A.dayStatus(null, '2026-12-02', now), 'too-soon');
+  assert.equal(A.dayStatus(null, '2026-12-03', now), 'ok');
+  assert.equal(A.latestDate(null, now), '2027-01-31');
+  assert.equal(A.dayStatus(null, '2027-01-29', now), 'ok');
+  assert.equal(A.dayStatus(null, '2027-02-01', now), 'too-far');
+  assert.equal(A.dayStatus(null, 'not a date', now), 'invalid');
+
+  // Call length sets the gap between start times, and a call must fit before closing.
+  assert.deepEqual(A.slotsForDate({ slotMinutes: 45 }, '2026-12-04', now).slice(0, 4), ['9:00 AM', '9:45 AM', '10:30 AM', '11:15 AM']);
+  assert.equal(A.slotsForDate({ slotMinutes: 45 }, '2026-12-04', now).pop(), '3:45 PM');
+  assert.equal(A.slotsForDate({ slotMinutes: 60 }, '2026-12-04', now).length, 8);
+
+  // Notice period.
+  assert.deepEqual(A.slotsForDate({ noticeHours: 0 }, '2026-12-02', now).slice(0, 1), ['12:00 PM']);
+  assert.deepEqual(A.slotsForDate({ noticeHours: 4 }, '2026-12-02', now), ['4:00 PM', '4:30 PM']);
+  assert.equal(A.earliestDate({ noticeHours: 72 }, now), '2026-12-05');
+  assert.equal(A.nextAvailable({ noticeHours: 72 }, now).dateISO, '2026-12-07', 'a Saturday start moves to Monday');
+
+  // Time away.
+  const away = { away: [{ from: '2026-12-03', to: '2026-12-10' }] };
+  assert.equal(A.dayStatus(away, '2026-12-08', now), 'away');
+  assert.deepEqual(A.nextAvailable(away, now), { dateISO: '2026-12-11', label: '9:00 AM', minutes: 540 });
+
+  // The practitioner's own time zone decides what "today" and "now" mean.
+  assert.deepEqual(A.slotsForDate({ timezone: 'Australia/Perth' }, '2026-12-03', now).slice(0, 2), ['9:00 AM', '9:30 AM']);
+  assert.equal(A.timeZoneCity({ timezone: 'Australia/Perth' }), 'Perth');
+  assert.equal(A.timeZoneCity(null), 'Melbourne');
+
+  // Every time offered is in the exact shape the booking, the database and the alert email expect.
+  for (let minutes = 0; minutes < 24 * 60; minutes += 5) {
+    const text = A.formatSlot(minutes);
+    assert.equal(cleanSlot(text), text, `${text} should be accepted by the alert email`);
+  }
+  assert.equal(A.formatSlot(0), '12:00 AM');
+  assert.equal(A.formatSlot(720), '12:00 PM');
+  assert.equal(A.formatSlot(1410), '11:30 PM');
+});
+
+test('availability: what is stored is cleaned before anyone relies on it', async () => {
+  const A = await loadLib('lib/availability.js');
+  const now = new Date('2026-12-02T01:00:00Z');
+  const defaults = A.normalizeAvailability(null);
+
+  // A practitioner can write anything into their own row, so nothing odd may get through or throw.
+  for (const junk of ['hello', 42, true, [], [1, 2], () => 1]) assert.deepEqual(A.normalizeAvailability(junk), defaults);
+  const messy = A.normalizeAvailability({
+    timezone: 'Mars/Base',
+    slotMinutes: 17,
+    noticeHours: 5,
+    weekly: {
+      mon: 'x',
+      tue: [{ start: '9:00', end: '8:00' }],
+      wed: [{ start: '11:00', end: '14:00' }, { start: '10:00', end: '12:00' }, { start: 'no', end: 'no' }],
+      thu: [{ start: '09:00', end: '24:00' }],
+    },
+    away: 'no',
+  });
+  assert.equal(messy.timezone, 'Australia/Melbourne');
+  assert.equal(messy.slotMinutes, 30);
+  assert.equal(messy.noticeHours, 24);
+  assert.deepEqual(messy.weekly.mon, []);
+  assert.deepEqual(messy.weekly.tue, []);
+  assert.deepEqual(messy.weekly.wed, [{ start: '10:00', end: '14:00' }], 'overlapping hours become one block');
+  assert.deepEqual(messy.weekly.thu, []);
+  assert.deepEqual(messy.away, []);
+
+  // A made-up "__proto__" key changes nothing outside the object.
+  A.normalizeAvailability(JSON.parse('{"__proto__": {"weekly": 1}, "weekly": {"__proto__": [1]}}'));
+  assert.equal({}.weekly, undefined);
+
+  // Time away: bad dates and backwards ranges are dropped, the rest sorted and capped.
+  const ranges = [{ from: '2027-01-10', to: '2027-01-12' }, { from: '2026-12-24', to: '2026-12-26' }, { from: '2026-02-30', to: '2026-03-01' }, { from: '2026-12-10', to: '2026-12-01' }, { from: 5, to: 6 }, null];
+  assert.deepEqual(A.normalizeAvailability({ away: ranges }).away.map((r) => r.from), ['2026-12-24', '2027-01-10']);
+  const many = Array.from({ length: 100 }, (_, i) => ({ from: A.addDays('2026-12-01', i * 2), to: A.addDays('2026-12-01', i * 2) }));
+  assert.equal(A.normalizeAvailability({ away: many }).away.length, A.MAX_AWAY_RANGES);
+
+  // Saving drops time away that has already finished, and the result fits the database's size limit.
+  const saved = A.serializeAvailability({ away: [{ from: '2026-01-01', to: '2026-01-05' }, { from: '2026-12-24', to: '2027-01-04' }] }, '2026-12-02');
+  assert.deepEqual(saved.away, [{ from: '2026-12-24', to: '2027-01-04' }]);
+  const fullest = A.serializeAvailability({
+    weekly: Object.fromEntries(A.WEEK.map((d) => [d, [{ start: '06:00', end: '08:00' }, { start: '09:00', end: '12:00' }, { start: '13:00', end: '17:00' }]])),
+    away: many,
+  });
+  const limit = Number(read('supabase-migrations/2026-12-02_availability.sql').match(/length\(availability::text\) <= (\d+)/)[1]);
+  assert.ok(JSON.stringify(fullest).length < limit, 'the largest valid set of hours must fit the column limit');
+
+  // A card only shows a next time for hours the practitioner chose themselves.
+  assert.equal(A.hasSavedAvailability(null), false);
+  assert.equal(A.hasSavedAvailability({}), true);
+  assert.equal(A.describeNext(null, now), '');
+  assert.equal(A.describeNext({ version: 1 }, now), 'Thu 3 Dec, 12:00 PM');
+  assert.equal(A.nextAvailable({ weekly: {} }, now), null);
+  assert.equal(A.describeNext({ weekly: {} }, now), '');
+  assert.deepEqual(A.previewDays(null, now, 3).map((d) => d.day), ['Thu 3 Dec', 'Fri 4 Dec', 'Mon 7 Dec']);
+
+  // Problems shown before saving: too-short hours stop the save, an empty week only warns.
+  assert.deepEqual(A.checkAvailability({ slotMinutes: 60, weekly: { mon: [{ start: '09:00', end: '09:30' }] } }).map((p) => p.level), ['error', 'warning']);
+  assert.deepEqual(A.checkAvailability({ weekly: {} }).map((p) => p.level), ['warning']);
+  assert.deepEqual(A.checkAvailability(null), []);
+});
+
+test('the hours column and the verified protection each come with a rollback', () => {
+  const dir = readdirSync(join(root, 'supabase-migrations'));
+  for (const name of ['availability', 'protect_verified']) {
+    assert.ok(dir.some((f) => new RegExp(`2026-12-02_${name}\\.sql$`).test(f)), `${name} migration`);
+    assert.ok(dir.some((f) => new RegExp(`2026-12-02_${name}_rollback\\.sql$`).test(f)), `${name} rollback`);
+  }
+  const hours = read('supabase-migrations/2026-12-02_availability.sql');
+  assert.match(hours, /add column if not exists availability jsonb/);
+  assert.match(hours, /jsonb_typeof\(availability\) = 'object'/);
+  assert.match(read('supabase-migrations/2026-12-02_availability_rollback.sql'), /drop column if exists availability/);
+
+  // Browser requests must not be able to change who is verified, which the older
+  // "revoke update (verified)" line did not actually stop.
+  const guard = read('supabase-migrations/2026-12-02_protect_verified.sql');
+  assert.match(guard, /current_user in \('authenticated', 'anon'\)/);
+  for (const column of ['verified', 'registration_number', 'practitioner_type']) {
+    assert.ok(guard.includes(`new.${column} := `), `the guard should hold ${column}`);
+  }
+  assert.match(guard, /before insert or update on public\.practitioners/);
+  assert.match(read('supabase-migrations/2026-12-02_protect_verified_rollback.sql'), /drop trigger if exists protect_practitioner_fields/);
+});
+
+test('the booking screen offers the practitioner\'s own times, and a missing column cannot hide anyone', () => {
+  const home = read('app/components/Home.jsx');
+  assert.ok(!/TIME_SLOTS/.test(home), 'the fixed list of four times should be gone');
+  assert.ok(!/localTomorrowISO/.test(home));
+  for (const call of ['nextAvailable(hours, now)', 'slotsForDate(hours, date, now)', 'dayStatus(hours, date, now)', 'earliestDate(hours, now)']) {
+    assert.ok(home.includes(call), `the booking screen should call ${call}`);
+  }
+  // Continue stays off until the date and time are both really on offer.
+  assert.match(home, /const ready = Boolean\(slot && date && status === 'ok' && slots\.includes\(slot\)\);/);
+  assert.match(home, /onClick=\{\(\) => onConfirm\(slot, date\)\}/);
+  // It is still a request, and the time zone is stated.
+  assert.match(home, /This is a preference only\./);
+  assert.match(home, /Times are in \{timeZoneCity\(hours\)\} time\./);
+  // The list of practitioners asks again without the new column if the first ask fails.
+  assert.match(home, /if \(fetchError\) \{[\s\S]*?\.select\(PRACTITIONER_COLUMNS\)/);
+  // The confirmation says whose clock the time is on.
+  assert.match(home, /timeZoneCity\(practitioner\.availability\)/);
+  // The card gets its "Next available" line only from hours the practitioner saved.
+  assert.match(home, /next: describeNext\(p\.availability, rightNow\)/);
+});
+
+test('practitioners choose their hours on the Availability page', () => {
+  const page = read('app/practitioner/availability/page.jsx');
+  assert.match(page, /<AvailabilityEditor /);
+  // A save that matched no row must not be reported as saved.
+  assert.match(page, /\.update\(\{ availability: payload \}\)\.eq\('id', user\.id\)\.select\('id'\)/);
+  assert.match(page, /data\.length === 0/);
+  assert.match(page, /not bookings/);
+  assert.match(page, /DEFAULT_HOURS_TEXT/);
+  assert.match(read('app/components/PractitionerAccountNav.jsx'), /href: '\/practitioner\/availability'/);
+
+  // The dashboard asks for it separately, so a missing column cannot break the dashboard.
+  const dashboard = read('app/practitioner/dashboard/page.jsx');
+  assert.match(dashboard, /select\('availability'\)/);
+  assert.match(dashboard, /availabilityError \? \{\} :/);
+  assert.match(dashboard, /filter\(\(item\) => profileChecklist\[item\.key\] !== undefined\)/);
+
+  // The practitioner never writes the hours any other way than through the cleaned form.
+  assert.match(page, /serializeAvailability\(draft/);
+  const editor = read('app/components/AvailabilityEditor.jsx');
+  assert.match(editor, /normalizeAvailability\(\{ \.\.\.value, \.\.\.changes \}\)/);
+});
+
+test('the picture reminder goes away after a save, and a missing email setting is logged', () => {
+  const photo = read('app/components/PhotoUpload.jsx');
+  assert.match(photo, /\}, \[savedTick\]\);/);
+  assert.match(read('app/practitioner/profile/page.jsx'), /savedTick=\{savedTick\}/);
+  assert.match(read('app/admin/page.jsx'), /savedTick=\{savedTick\}/);
+  assert.match(read('lib/email.js'), /console\.warn\('sendEmail: RESEND_API_KEY or EMAIL_FROM is not set/);
 });
 
 test('the founding period end date is empty or a real YYYY-MM-DD date', () => {

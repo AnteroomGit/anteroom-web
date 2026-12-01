@@ -63,9 +63,11 @@ async function toSquareJpeg(file, mode) {
 //   upload    async (blob) => the link of the stored picture. The caller decides
 //             where it goes, so the profile page and the admin page can share this.
 //   onChange  called with the new link, or '' when the picture is removed
+//   savedTick a number the page raises each time its own Save works, which clears
+//             the "click Save to keep it" reminder (it has been kept by then)
 //
 // Nothing is saved to the profile here. The page's own Save button does that.
-export default function PhotoUpload({ value, name, upload, onChange }) {
+export default function PhotoUpload({ value, name, upload, onChange, savedTick }) {
   const [mode, setMode] = useState('fit');
   const [file, setFile] = useState(null);
   const [blob, setBlob] = useState(null);
@@ -74,6 +76,11 @@ export default function PhotoUpload({ value, name, upload, onChange }) {
   const [error, setError] = useState(null);
   const [ready, setReady] = useState(false);
   const inputRef = useRef(null);
+
+  // Once the page has saved, the picture is kept, so stop asking for a save.
+  useEffect(() => {
+    setReady(false);
+  }, [savedTick]);
 
   // Redraw whenever a new file is chosen or the mode is switched.
   useEffect(() => {

@@ -40,8 +40,13 @@ Open http://localhost:3000.
   `/signup/practitioner?lead=<id>`.
 - A consultation "booking" is a request. The date and time a director picks
   are a preference, not a diary slot, and nothing is booked until the
-  practitioner confirms with them. Practitioners are not emailed about new
-  requests yet, so they see them in their dashboard.
+  practitioner confirms with them. The times on offer come from each
+  practitioner's Availability page (`/practitioner/availability`). Until they
+  save their own, directors see Monday to Friday, 9:00 AM to 5:00 PM. The
+  practitioner sees every request in their dashboard, and is emailed about it
+  when `RESEND_API_KEY` and `EMAIL_FROM` are set (a copy goes to
+  `CONTACT_NOTIFY_TO`). Without those two settings nothing is emailed, and a
+  line in the server log says so.
 - Files cannot be sent through AnteRoom yet. The request screen says so. Do
   not add an upload box until storage, access rules and a privacy review exist.
 - The contact form and the "tell me when someone is listed" form save to the
