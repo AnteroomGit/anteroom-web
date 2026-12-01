@@ -28,7 +28,7 @@ export default function PractitionerDashboard() {
       const today = new Date().toISOString().slice(0, 10);
 
       const [{ data: profile }, { data: upcoming }] = await Promise.all([
-        supabase.from('practitioners').select('name, verified, bio, suburb, tags, avatar_url').eq('id', user.id).maybeSingle(),
+        supabase.from('practitioners').select('name, verified, bio, suburb, tags, specialties, avatar_url').eq('id', user.id).maybeSingle(),
         supabase.from('appointments')
           .select('id, slot_time, appointment_date, financial_report, clients(first_name, last_name)')
           .eq('practitioner_id', user.id)
@@ -42,7 +42,7 @@ export default function PractitionerDashboard() {
         setProfileChecklist({
           bio: !!profile.bio,
           address: !!profile.suburb,
-          specialties: (profile.tags || []).length > 0,
+          specialties: (profile.tags || []).length > 0 || (profile.specialties || []).length > 0,
           photo: !!profile.avatar_url,
         });
       }

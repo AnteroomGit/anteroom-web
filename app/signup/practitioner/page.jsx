@@ -40,7 +40,8 @@ export default function PractitionerSignup() {
   const [contactPreference, setContactPreference] = useState('either');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [category, setCategory] = useState('');
+  // There is only one category for now, so start with it chosen.
+  const [category, setCategory] = useState(CATEGORIES.length === 1 ? CATEGORIES[0] : '');
   const [specialties, setSpecialties] = useState([]);
   const [regNumber, setRegNumber] = useState('');
   const [agreed, setAgreed] = useState(false);
@@ -53,9 +54,9 @@ export default function PractitionerSignup() {
   // remount and issue a fresh token whenever a submit attempt fails.
   const [botKey, setBotKey] = useState(0);
 
-  // Signup is now closed by default -- the only way in is a link tied
-  // to a specific, already-phone-confirmed lead. No valid lead, no form,
-  // full stop. See /api/lead-lookup for why this can't be checked
+  // Signup is closed by default -- the only way in is a link tied to a
+  // specific lead that Jack has checked. No valid lead, no form, full
+  // stop. See /api/lead-lookup for why this can't be checked
   // client-side against practitioner_leads directly.
   const [leadState, setLeadState] = useState('loading'); // 'loading' | 'valid' | 'invalid' | 'claimed'
   const [leadId, setLeadId] = useState(null);
@@ -63,7 +64,9 @@ export default function PractitionerSignup() {
   useEffect(() => {
     async function loadLead() {
       const params = new URLSearchParams(window.location.search);
-      const id = params.get('lead');
+      // The link ends in ?lead=<id>. ?leadId= is accepted as well, so a link
+      // built from the lookup route's own parameter name still works.
+      const id = params.get('lead') || params.get('leadId');
       if (!id) {
         setLeadState('invalid');
         return;
@@ -160,10 +163,10 @@ export default function PractitionerSignup() {
       return;
     }
 
-    // Identity was already confirmed by phone before this link was ever
-    // sent, so a successful signup against a still-unclaimed lead is
-    // verified immediately -- this call also marks the lead claimed so
-    // Jack can see which calls converted.
+    // This link was only ever sent to a practitioner Jack had checked, so a
+    // successful signup against a still-unclaimed lead is verified
+    // immediately. This call also marks the lead claimed so Jack can see who
+    // has joined.
     if (data?.user?.id) {
       try {
         const res = await fetch('/api/verify-registration', {
@@ -210,7 +213,7 @@ export default function PractitionerSignup() {
             <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
               {leadState === 'claimed'
                 ? 'This invitation link has already been used to create an account.'
-                : 'AnteRoom\u2019s practitioner network is currently by invitation only. If we\u2019ve spoken and you\u2019re expecting a link, check your email.'}
+                : 'AnteRoom\u2019s practitioner network is currently by invitation only. If you\u2019re expecting a link from us, check your email.'}
               {' '}Otherwise, you can <a href="/contact?topic=practitioner" style={{ color: 'var(--brand)' }}>request an invitation</a>{' '}
               or read <a href="/for-practitioners" style={{ color: 'var(--brand)' }}>how AnteRoom works for practitioners</a>.
             </p>
@@ -229,7 +232,7 @@ export default function PractitionerSignup() {
           <>
             <h1 className="ar-h1" style={{ marginBottom: '0.4rem' }}>List your practice</h1>
             <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-              Set up your login below. Your name and registration are already confirmed from our call.
+              Set up your login below. Your name and registration number are already filled in from ASIC's register.
             </p>
 
             <div className="ar-card" style={{ marginBottom: '1.5rem' }}>
@@ -244,14 +247,14 @@ export default function PractitionerSignup() {
               <label className="ar-label" htmlFor="signup-name">Full name</label>
               <input id="signup-name" disabled className="ar-input" value={name} style={{ marginBottom: '0.35rem', opacity: 0.7 }} />
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '1rem' }}>
-                Confirmed on our call. <a href="/contact" style={{ color: 'var(--brand)' }}>Contact</a> if this needs correcting.
+                Taken from ASIC's register. <a href="/contact" style={{ color: 'var(--brand)' }}>Contact</a> if this needs correcting.
               </p>
 
               <label className="ar-label" htmlFor="signup-firm">Firm</label>
               <input id="signup-firm" required autoComplete="organization" className="ar-input" value={firm} onChange={(e) => setFirm(e.target.value)} style={{ marginBottom: '1rem' }} />
 
               <label className="ar-label" htmlFor="signup-phone">Phone</label>
-              <input id="signup-phone" autoComplete="tel" className="ar-input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ marginBottom: '1rem' }} placeholder="Optional, but needed if you'd rather directors call" />
+              <input id="signup-phone" autoComplete="tel" className="ar-input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ marginBottom: '1rem' }} placeholder="Optional, needed for calls" />
 
               <label className="ar-label">If a director wants to reach out, you'd prefer...</label>
               <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.25rem' }}>
@@ -288,7 +291,7 @@ export default function PractitionerSignup() {
               <label className="ar-label" htmlFor="signup-reg">ASIC Registered Liquidator number</label>
               <input id="signup-reg" disabled className="ar-input" value={regNumber} style={{ marginBottom: '0.35rem', opacity: 0.7 }} />
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '1.25rem' }}>
-                Confirmed against ASIC's register on our call.
+                Taken from ASIC's register.
               </p>
 
               <label className="ar-label">What do you actually do? Select all that apply.</label>
@@ -334,7 +337,7 @@ export default function PractitionerSignup() {
               We've sent a real verification link to <strong>{email}</strong>. Click it, then log
               in.{' '}
               {autoVerified
-                ? 'Your profile is already verified and will go live once you\'ve confirmed your email.'
+                ? 'Your profile is already verified. Once you are logged in you can finish setting it up.'
                 : 'There was an issue auto-verifying your account, so it\'s been left for manual review instead.'}
             </p>
             <a href="/login" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', marginBottom: '0.9rem' }}>

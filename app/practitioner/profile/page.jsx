@@ -50,7 +50,8 @@ export default function PractitionerProfile() {
         setAddress(profile.suburb || '');
         setLat(profile.lat || null);
         setLng(profile.lng || null);
-        setTags(profile.tags || []);
+        // Until a profile has been saved once, show what was ticked at signup.
+        setTags((profile.tags && profile.tags.length) ? profile.tags : (profile.specialties || []));
         setAvatarUrl(profile.avatar_url || '');
         setPhone(profile.phone || '');
         setContactPreference(profile.contact_preference || 'either');

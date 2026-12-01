@@ -1013,6 +1013,26 @@ function ConfirmedScreen({ practitioner, slot, date, onHome }) {
   );
 }
 
+// Asks the server to email the practitioner about the request that was just
+// saved. See app/api/notify-practitioner/route.js for what it checks and what
+// the email says. Never throws, and never blocks the screen.
+function notifyPractitioner(practitionerId) {
+  (async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return;
+      await fetch('/api/notify-practitioner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ practitionerId, accessToken: session.access_token }),
+        keepalive: true,
+      });
+    } catch {
+      // Nothing to do. The request itself is already saved.
+    }
+  })();
+}
+
 /* ---------------------------------------------------------------
    Page
 --------------------------------------------------------------- */
@@ -1188,7 +1208,7 @@ export default function Page() {
         // (ResultsScreen, the booking screen) gets it too.
         const { data: fetchedPractitioners } = await supabase
           .from('practitioners')
-          .select('id, name, firm, practitioner_type, suburb, tags, bio, avatar_url, phone, contact_preference, verified')
+          .select('id, name, firm, practitioner_type, suburb, tags, specialties, bio, avatar_url, phone, contact_preference, verified')
           .eq('verified', true);
         const livePractitioners = (fetchedPractitioners || []).map((p) => ({
           ...p,
@@ -1199,7 +1219,9 @@ export default function Page() {
           // changing what gets stored or displayed.
           type: /liquidator|restructuring/i.test(p.practitioner_type || '') ? 'Liquidator' : p.practitioner_type,
           title: p.practitioner_type,
-          tags: p.tags || [],
+          // Profile tags win. Until a practitioner has saved any, fall back to
+          // the specialties they ticked when they signed up.
+          tags: (p.tags && p.tags.length) ? p.tags : (p.specialties || []),
           // The card renders p.initials as the avatar -- this field never
           // actually existed on real data, only on old hardcoded seed
           // entries, so every real practitioner showed a blank circle
@@ -1367,6 +1389,10 @@ export default function Page() {
       console.error('Could not save the consultation request:', error);
       return { error: 'We could not send your request just now. Please try again in a moment.' };
     }
+
+    // Tell the practitioner by email. Sent without waiting, and any failure is
+    // ignored: the request is already saved and must never be held up by this.
+    notifyPractitioner(practitioner.id);
 
     setScreen('confirmed');
     return { error: null };

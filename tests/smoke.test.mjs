@@ -71,6 +71,50 @@ test('claims that were removed do not come back', () => {
   assert.ok(!read('app/signup/client/page.jsx').includes('Keep me signed in'), 'the sign-up page should not offer "Keep me signed in" until it does something');
 });
 
+test('the practitioner sign-up page takes both link parameters and does not claim a phone call', () => {
+  const src = read('app/signup/practitioner/page.jsx');
+  assert.match(src, /params\.get\('lead'\) \|\| params\.get\('leadId'\)/, 'a link ending in ?lead= or ?leadId= should both work');
+  assert.ok(!/on our call|from our call/i.test(src), 'the sign-up page must not say anything was confirmed on a call');
+});
+
+test('the request alert email only carries a real time and date, and no personal details', async () => {
+  const source = read('lib/requestAlert.js');
+  const { cleanSlot, cleanDate, describeWhen, practitionerEmail, ownerEmail } =
+    await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`);
+
+  assert.equal(cleanSlot('11:30 AM'), '11:30 AM');
+  assert.equal(cleanSlot('9:00 AM'), '9:00 AM');
+  assert.equal(cleanSlot('Click http://evil.example now'), null);
+  assert.equal(cleanSlot('11:30 AM\r\nBcc: someone@example.com'), null);
+  assert.equal(cleanDate('2026-12-05'), '2026-12-05');
+  assert.equal(cleanDate('2026-02-30'), null);
+  assert.equal(cleanDate('tomorrow'), null);
+  assert.match(describeWhen('2026-12-05', '11:30 AM'), /5 December 2026 at 11:30 AM$/);
+  assert.equal(describeWhen('nonsense', 'also nonsense'), null);
+
+  const mail = practitionerEmail({ name: 'Jeremy Robert Abeyratne', date: '2026-12-05', slot: 'http://evil.example', siteUrl: 'https://www.anteroom.com.au' });
+  assert.match(mail.text, /^Hi Jeremy,/);
+  assert.ok(mail.text.includes('https://www.anteroom.com.au/practitioner/appointments'));
+  assert.ok(mail.text.includes('Nothing is booked until you confirm a time with them.'));
+  assert.ok(!mail.text.includes('evil'), 'a made-up time must not reach the email');
+  assert.doesNotMatch(mail.subject + mail.text, /[–—]/);
+  assert.equal(practitionerEmail({ name: '<script>', siteUrl: 'x' }).text.split('\n')[0], 'Hello,');
+
+  const copy = ownerEmail({ practitionerName: 'Jeremy Robert Abeyratne', date: '2026-12-05', slot: '9:00 AM', practitionerEmailed: false });
+  assert.ok(copy.text.includes('could not be emailed'));
+  assert.doesNotMatch(copy.subject + copy.text, /[–—]/);
+});
+
+test('the booking screen asks for the practitioner alert after saving, and never waits on it', () => {
+  const home = read('app/components/Home.jsx');
+  assert.match(home, /notifyPractitioner\(practitioner\.id\);/);
+  assert.ok(
+    home.indexOf("from('appointments').insert") < home.indexOf('notifyPractitioner(practitioner.id);'),
+    'the alert must come after the request is saved'
+  );
+  assert.ok(!/await notifyPractitioner/.test(home), 'the alert must not hold up the confirmation screen');
+});
+
 test('the founding period end date is empty or a real YYYY-MM-DD date', () => {
   // A typo here would make the practitioner page quietly say nothing, so catch it before it ships.
   const m = read('lib/pricing.js').match(/export const FOUNDING_PERIOD_ENDS = (null|'([^']*)');/);
