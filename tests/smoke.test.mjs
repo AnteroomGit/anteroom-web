@@ -360,6 +360,32 @@ test('every environment variable the code reads is explained in .env.local.examp
   assert.deepEqual(missing, [], `Add these to .env.local.example: ${missing.join(', ')}`);
 });
 
+test('the CI build has a placeholder for every key a route reads the moment its file loads', () => {
+  // `next build` loads every API route once. A route that sets up a client at the
+  // top of its file (not inside a function) throws if its key is missing, and
+  // GitHub's build machine has no real keys. Every key read that way therefore
+  // needs a placeholder in the env block of .github/workflows/ci.yml.
+  const ci = read('.github/workflows/ci.yml');
+  const missing = [];
+  for (const file of [...sourceFiles.filter((f) => /\/route\.js$/.test(f)), ...walk('lib').filter((f) => f.endsWith('.js'))]) {
+    const lines = read(file).split('\n');
+    lines.forEach((line, i) => {
+      if (!/^(const|let|var|export const) .*(createClient|new Anthropic)\(/.test(line)) return;
+      let statement = '';
+      let depth = 0;
+      for (let j = i; j < lines.length; j++) {
+        statement += `${lines[j]}\n`;
+        depth += (lines[j].match(/\(/g) || []).length - (lines[j].match(/\)/g) || []).length;
+        if (depth <= 0) break;
+      }
+      for (const m of statement.matchAll(/process\.env\.([A-Z0-9_]+)/g)) {
+        if (!new RegExp(`^\\s+${m[1]}:`, 'm').test(ci)) missing.push(`${m[1]} (read at the top of ${file})`);
+      }
+    });
+  }
+  assert.deepEqual(missing, [], `Add a placeholder for each to the env block in .github/workflows/ci.yml: ${missing.join(', ')}`);
+});
+
 test('the invite-only sign-up migration comes with a rollback', () => {
   const dir = readdirSync(join(root, 'supabase-migrations'));
   assert.ok(dir.some((f) => /invite_only_signup\.sql$/.test(f)));
