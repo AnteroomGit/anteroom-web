@@ -6,10 +6,12 @@ import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import PractitionerAccountNav from '../../components/PractitionerAccountNav';
 import AddressAutocomplete from '../../components/AddressAutocomplete';
+import PhotoUpload from '../../components/PhotoUpload';
 import { supabase } from '../../../lib/supabase';
 import { refreshAccount } from '../../../lib/account';
+import { AVATAR_BUCKET, avatarPath, initialsOf } from '../../../lib/avatar';
 import { PractitionerCard } from '../../components/Home';
-import { SPECIALTIES } from '../../signup/practitioner/page';
+import { SPECIALTIES } from '../../../lib/specialties';
 
 export default function PractitionerProfile() {
   const router = useRouter();
@@ -68,6 +70,23 @@ export default function PractitionerProfile() {
     setTags((t) => (t.includes(tag) ? t.filter((x) => x !== tag) : [...t, tag]));
   }
 
+  // Stores the shrunk picture in the "avatars" bucket, in a folder named after
+  // this account, and returns its public link. The page's Save button then
+  // keeps that link on the profile.
+  async function uploadAvatar(blob) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('Not signed in');
+    const path = avatarPath(user.id);
+    const { error: uploadError } = await supabase.storage.from(AVATAR_BUCKET).upload(path, blob, {
+      contentType: 'image/jpeg',
+      cacheControl: '31536000',
+      upsert: false,
+    });
+    if (uploadError) throw uploadError;
+    const { data } = supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path);
+    return data.publicUrl;
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setSaved(false);
@@ -105,11 +124,10 @@ export default function PractitionerProfile() {
   // Fed to the exact same PractitionerCard directors actually see, so
   // this preview can never quietly drift out of sync with reality --
   // it's the real component, not a second copy of it.
-  const initials = (name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
   const previewPractitioner = {
     name: name || 'Your name', firm: firm || 'Your firm', title: practitionerType || 'Category not set',
-    verified, suburb: address || 'Address not set', tags,
-    avatar_url: avatarUrl, initials, contact_preference: contactPreference,
+    verified, suburb: address || 'Address not set', bio, tags,
+    avatar_url: avatarUrl, initials: initialsOf(name), contact_preference: contactPreference,
   };
 
   return (
@@ -182,15 +200,7 @@ export default function PractitionerProfile() {
                   ))}
                 </div>
 
-                <label className="ar-label">Photo</label>
-                <input
-                  className="ar-input" value={avatarUrl} onChange={(e) => setAvatarUrl(e.target.value)}
-                  placeholder="Link to a photo you already host (LinkedIn, your firm's site, etc.)"
-                  style={{ marginBottom: '0.35rem' }}
-                />
-                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', margin: '0 0 1.25rem' }}>
-                  A real photo beats initials. Paste a direct image link for now; a proper upload is on the list for later.
-                </p>
+                <PhotoUpload value={avatarUrl} name={name} upload={uploadAvatar} onChange={setAvatarUrl} />
 
                 {error && <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{error}</p>}
 

@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { MapPin } from 'lucide-react';
+import { shortAddress } from '../../lib/address';
 
 // Free and keyless -- no developer account or API key needed, unlike
 // every genuinely Australian G-NAF-grade option (Addressify, AddressFinder,
@@ -71,9 +72,12 @@ export default function AddressAutocomplete({ value, onChange, placeholder }) {
   }
 
   function handleSelect(result) {
-    setQuery(result.display_name);
+    // The list shows the full result so similar places can be told apart. What
+    // is kept (and shown on a card) is the short form.
+    const label = shortAddress(result);
+    setQuery(label);
     setOpen(false);
-    onChange?.({ address: result.display_name, lat: parseFloat(result.lat), lng: parseFloat(result.lon) });
+    onChange?.({ address: label, lat: parseFloat(result.lat), lng: parseFloat(result.lon) });
   }
 
   return (

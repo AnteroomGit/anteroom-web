@@ -9,6 +9,7 @@ import PasswordField from '../../components/PasswordField';
 import PasswordRules from '../../components/PasswordRules';
 import { supabase } from '../../../lib/supabase';
 import { passwordValid } from '../../../lib/password';
+import { SPECIALTIES } from '../../../lib/specialties';
 
 // Liquidator and SBR Practitioner are collapsed into one category here,
 // since SBR Practitioners must themselves be registered liquidators
@@ -18,16 +19,8 @@ import { passwordValid } from '../../../lib/password';
 // Accountant and Lawyer back once that expands.
 const CATEGORIES = ['Registered Liquidator / SBR Practitioner'];
 
-// The actual services a practitioner offers, since most small-to-medium
-// liquidators genuinely do several of these, not just one. This drives
-// specialty matching, separate from the verification category above.
-export const SPECIALTIES = [
-  'Liquidation',
-  'Voluntary Administration',
-  'Small Business Restructuring',
-  'Turnaround / Safe Harbour advice',
-  'Members Voluntary Liquidation',
-];
+// The services a practitioner offers live in lib/specialties.js, shared with
+// the profile and admin pages.
 
 export default function PractitionerSignup() {
   const [step, setStep] = useState('form');

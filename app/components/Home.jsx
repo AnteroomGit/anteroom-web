@@ -7,10 +7,12 @@ import Footer from './Footer';
 import Header from './Header';
 import Dropdown from './Dropdown';
 import NotifyForm from './NotifyForm';
+import PractitionerAvatar from './PractitionerAvatar';
 import { REASONS } from '../constants';
 import { GUIDES } from '../../lib/guides';
 import { supabase } from '../../lib/supabase';
 import { ensureClientRow } from '../../lib/ensureClient';
+import { initialsOf } from '../../lib/avatar';
 import { refreshAccount } from '../../lib/account';
 import { PENDING_BOOKING_KEY, PENDING_CLASS, PENDING_TIMEOUT_MS, readSessionHint } from '../../lib/sessionHint';
 import dynamic from 'next/dynamic';
@@ -337,15 +339,7 @@ export function PractitionerCard({ p, onBook }) {
   return (
     <div className="ar-card">
       <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-        {p.avatar_url ? (
-          <img
-            src={p.avatar_url} alt={p.name}
-            style={{ width: 46, height: 46, borderRadius: 'var(--radius-md)', objectFit: 'cover', flexShrink: 0 }}
-            onError={(e) => { e.target.style.display = 'none'; }}
-          />
-        ) : (
-          <div className="ar-avatar">{p.initials}</div>
-        )}
+        <PractitionerAvatar url={p.avatar_url} name={p.name} initials={p.initials} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: 'var(--text-md)', lineHeight: 1.25 }}>{p.name}</div>
           {p.verified && (
@@ -362,12 +356,15 @@ export function PractitionerCard({ p, onBook }) {
           )}
         </div>
       </div>
+      {p.bio && <p className="ar-card-bio">{p.bio}</p>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', borderTop: '1px solid var(--line)', paddingTop: '0.6rem', marginTop: '0.2rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
-          <MapPin size={16} aria-hidden="true" /> {p.suburb}
-        </div>
+        {p.suburb && (
+          <div className="ar-card-address">
+            <MapPin size={16} aria-hidden="true" /> <span>{p.suburb}</span>
+          </div>
+        )}
         <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-          {p.tags.map((t) => <span key={t} className="ar-tag">{t}</span>)}
+          {(p.tags || []).map((t) => <span key={t} className="ar-tag">{t}</span>)}
         </div>
         {p.next && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: 'var(--text-sm)', color: 'var(--brand)' }}>
@@ -882,7 +879,7 @@ function BookingScreen({ practitioner, onConfirm, onBack, restored }) {
       )}
       <div className="ar-card" style={{ marginBottom: '1.25rem' }}>
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-          <div className="ar-avatar">{practitioner.initials}</div>
+          <PractitionerAvatar url={practitioner.avatar_url} name={practitioner.name} initials={practitioner.initials} />
           <div>
             <div style={{ fontWeight: 600 }}>{practitioner.name}</div>
             <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>{practitioner.title}, {practitioner.firm}</div>
@@ -1208,7 +1205,7 @@ export default function Page() {
         // (ResultsScreen, the booking screen) gets it too.
         const { data: fetchedPractitioners } = await supabase
           .from('practitioners')
-          .select('id, name, firm, practitioner_type, suburb, tags, specialties, bio, avatar_url, phone, contact_preference, verified')
+          .select('id, name, firm, practitioner_type, suburb, lat, lng, tags, specialties, bio, avatar_url, phone, contact_preference, verified')
           .eq('verified', true);
         const livePractitioners = (fetchedPractitioners || []).map((p) => ({
           ...p,
@@ -1226,7 +1223,7 @@ export default function Page() {
           // actually existed on real data, only on old hardcoded seed
           // entries, so every real practitioner showed a blank circle
           // until now. Derived from their real name instead.
-          initials: (p.name || '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?',
+          initials: initialsOf(p.name),
         }));
         setPractitioners(livePractitioners);
 

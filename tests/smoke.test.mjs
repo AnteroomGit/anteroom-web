@@ -115,6 +115,161 @@ test('the booking screen asks for the practitioner alert after saving, and never
   assert.ok(!/await notifyPractitioner/.test(home), 'the alert must not hold up the confirmation screen');
 });
 
+const loadLib = async (file) => import(`data:text/javascript;charset=utf-8,${encodeURIComponent(read(file))}`);
+
+test('picture helpers place a picture on a square and name the file safely', async () => {
+  const { squareLayout, avatarPath, initialsOf, AVATAR_SIZE, AVATAR_MAX_UPLOAD_BYTES } = await loadLib('lib/avatar.js');
+
+  // A wide logo kept whole is letterboxed; filled, it overflows the sides.
+  assert.deepEqual(squareLayout(800, 400, 320, 'fit'), { dx: 0, dy: 80, dw: 320, dh: 160 });
+  assert.deepEqual(squareLayout(800, 400, 320, 'fill'), { dx: -160, dy: 0, dw: 640, dh: 320 });
+  assert.deepEqual(squareLayout(300, 600, 320, 'fit'), { dx: 80, dy: 0, dw: 160, dh: 320 });
+  assert.equal(squareLayout(0, 400, 320, 'fit'), null);
+  assert.equal(squareLayout(400, 400, 0, 'fit'), null);
+
+  const id = '11111111-1111-1111-1111-111111111111';
+  assert.equal(avatarPath(id, 5), `${id}/5.jpg`);
+  assert.notEqual(avatarPath(id, 1), avatarPath(id, 2), 'each upload needs its own file name');
+
+  assert.equal(initialsOf('Jeremy Robert Abeyratne'), 'JR');
+  assert.equal(initialsOf('  tester '), 'T');
+  assert.equal(initialsOf(''), '?');
+
+  assert.ok(AVATAR_SIZE >= 92, 'the stored picture should stay sharp at the card size');
+  // The migration's file limit must match what the code allows.
+  const migration = read('supabase-migrations/2026-12-01_avatars_storage.sql');
+  assert.ok(migration.includes(String(AVATAR_MAX_UPLOAD_BYTES)), 'migration and code should agree on the file size limit');
+});
+
+test('the address helper shortens a search result to a line that fits on a card', async () => {
+  const { shortAddress } = await loadLib('lib/address.js');
+  assert.equal(
+    shortAddress({
+      display_name: 'Collins Street, East End Theatre District, Melbourne, Victoria, 3000, Australia',
+      address: { road: 'Collins Street', neighbourhood: 'East End Theatre District', suburb: 'Melbourne', state: 'Victoria', postcode: '3000', country: 'Australia' },
+    }),
+    'Collins Street, Melbourne VIC 3000'
+  );
+  assert.equal(
+    shortAddress({ display_name: 'x', address: { house_number: '12', road: 'Bridge Road', suburb: 'Richmond', state: 'Victoria', postcode: '3121' } }),
+    '12 Bridge Road, Richmond VIC 3121'
+  );
+  // A building or business: its name is the first part of the full result.
+  assert.equal(
+    shortAddress({ display_name: 'Rialto Towers, 525 Collins Street, Melbourne, Victoria, 3000', address: { suburb: 'Melbourne', state: 'Victoria', postcode: '3000' } }),
+    'Rialto Towers, Melbourne VIC 3000'
+  );
+  // No detail at all: fall back to the full text rather than showing nothing.
+  assert.equal(shortAddress({ display_name: 'Somewhere, Australia' }), 'Somewhere, Australia');
+  assert.equal(shortAddress(null), '');
+});
+
+test('admin rules: only listed, confirmed logins, and only the fields an admin may change', async () => {
+  const { isAdminEmail, adminEmails, cleanProfileFields, isHostedAvatarUrl } = await loadLib('lib/admin.js');
+
+  assert.deepEqual(adminEmails(' A@x.com, ,b@y.com '), ['a@x.com', 'b@y.com']);
+  assert.equal(isAdminEmail('Jack@AnteRoom.com.au ', ' jack@anteroom.com.au, x@y.com'), true);
+  assert.equal(isAdminEmail('someone@else.com', 'jack@anteroom.com.au'), false);
+  assert.equal(isAdminEmail('jack@anteroom.com.au', ''), false, 'an empty list means nobody');
+  assert.equal(isAdminEmail('jack@anteroom.com.au', undefined), false, 'a missing list means nobody');
+  assert.equal(isAdminEmail('', 'jack@anteroom.com.au'), false);
+
+  const good = 'https://abc.supabase.co/storage/v1/object/public/avatars/11111111-1111-1111-1111-111111111111/1700000000000.jpg';
+  assert.equal(isHostedAvatarUrl(good), true);
+  assert.equal(isHostedAvatarUrl('https://evil.example/x.png'), false);
+  assert.equal(isHostedAvatarUrl('http://abc.supabase.co/storage/v1/object/public/avatars/11111111-1111-1111-1111-111111111111/1.jpg'), false);
+
+  const ok = cleanProfileFields({
+    name: '  Jeremy ', bio: 'Hi\r\nthere', suburb: '', lat: '-37.8', lng: 144.9,
+    tags: ['Liquidation', ' Liquidation ', ''], avatar_url: good, contact_preference: 'call', verified: true,
+    id: 'nope', registration_number: 'nope', practitioner_type: 'nope',
+  });
+  assert.deepEqual(ok.problems, []);
+  assert.equal(ok.fields.name, 'Jeremy');
+  assert.equal(ok.fields.bio, 'Hi\nthere');
+  assert.equal(ok.fields.suburb, null);
+  assert.deepEqual([ok.fields.lat, ok.fields.lng], [-37.8, 144.9]);
+  assert.deepEqual(ok.fields.tags, ['Liquidation']);
+  for (const forbidden of ['id', 'registration_number', 'practitioner_type']) {
+    assert.ok(!(forbidden in ok.fields), `${forbidden} must never be changeable from the admin page`);
+  }
+
+  const bad = cleanProfileFields({
+    name: '', lat: 1, lng: null, avatar_url: 'https://evil.example/x.png',
+    contact_preference: 'fax', verified: 'yes', tags: 'nope', bio: 'x'.repeat(1300),
+  });
+  assert.equal(bad.problems.length, 7);
+  assert.deepEqual(bad.fields, {});
+  assert.equal(cleanProfileFields({ lat: 95, lng: 10 }).problems.length, 1);
+  assert.deepEqual(cleanProfileFields(null), { fields: {}, problems: [] });
+  assert.doesNotMatch([...bad.problems, ...ok.problems].join(' '), /[–—]/);
+});
+
+test('every admin route asks requireAdmin before it does anything else', () => {
+  const dir = join(root, 'app/api/admin');
+  const routes = readdirSync(dir).map((d) => join('app/api/admin', d, 'route.js')).filter((f) => existsSync(join(root, f)));
+  assert.ok(routes.length >= 2, 'expected the admin routes to exist');
+  for (const file of routes) {
+    const src = read(file);
+    const handlers = [...src.matchAll(/export async function (GET|POST|PATCH|PUT|DELETE)\(request\) \{\n([\s\S]*?)\n\}\n/g)];
+    assert.ok(handlers.length > 0, `${file} should export a handler`);
+    for (const [, name, body] of handlers) {
+      assert.match(
+        body.trimStart(),
+        /^const gate = await requireAdmin\(request\);\s*\n\s*if \(gate\.response\) return gate\.response;/,
+        `${file} ${name} must check for an admin before anything else`
+      );
+    }
+  }
+  // The service role client is only created inside the helper that checks, never at load time.
+  assert.doesNotMatch(read('lib/adminAuth.js'), /^const .*createClient\(/m);
+});
+
+test('the profile page uploads a picture instead of asking for a link', () => {
+  const profile = read('app/practitioner/profile/page.jsx');
+  assert.match(profile, /<PhotoUpload /);
+  assert.match(profile, /storage\.from\(AVATAR_BUCKET\)\.upload\(/);
+  assert.ok(!/Paste a direct image link|Link to a photo you already host/.test(profile), 'the paste-a-link box should be gone');
+  // Uploads go into a folder named after the signed-in user, which is what the bucket's rules allow.
+  assert.match(profile, /avatarPath\(user\.id\)/);
+});
+
+test('a card shows a picture or initials (never nothing), the bio, and the map gets locations', () => {
+  const home = read('app/components/Home.jsx');
+  assert.match(home, /<PractitionerAvatar /);
+  assert.ok(!/e\.target\.style\.display = 'none'/.test(home), 'a broken picture must fall back to initials, not vanish');
+  assert.match(home, /className="ar-card-bio"/);
+  const select = home.match(/\.select\('([^']*verified)'\)\s*\.eq\('verified', true\)/);
+  assert.ok(select, 'the directors list query should be findable');
+  for (const column of ['lat', 'lng', 'avatar_url', 'bio']) {
+    assert.ok(select[1].split(/,\s*/).includes(column), `the directors list should ask for ${column}`);
+  }
+  const avatar = read('app/components/PractitionerAvatar.jsx');
+  assert.match(avatar, /setFailed\(true\)/);
+  assert.match(avatar, /initialsOf\(name\)/);
+
+  // The previews a practitioner and the admin look at must hand the card the bio,
+  // or what they check is not what directors see.
+  assert.match(read('app/practitioner/profile/page.jsx'), /previewPractitioner = \{[^}]*\bbio\b/);
+  assert.match(read('app/admin/page.jsx'), /function previewFor[\s\S]*?\bbio: d\.bio\b/);
+
+  // The booking screen carries the picture through, and the map says "request", not "book".
+  assert.ok(!/<div className="ar-avatar">\{practitioner\.initials\}<\/div>/.test(home), 'the booking screen should show the picture, not only initials');
+  assert.match(home, /<PractitionerAvatar url=\{practitioner\.avatar_url\}/);
+  assert.ok(!/Book consultation/.test(read('app/components/PractitionerMap.jsx')));
+});
+
+test('the avatars storage migration comes with a rollback', () => {
+  const dir = readdirSync(join(root, 'supabase-migrations'));
+  assert.ok(dir.some((f) => /avatars_storage\.sql$/.test(f)));
+  assert.ok(dir.some((f) => /avatars_storage_rollback\.sql$/.test(f)));
+  const sql = read('supabase-migrations/2026-12-01_avatars_storage.sql');
+  // Writes are limited to the user's own folder.
+  assert.match(sql, /\(storage\.foldername\(name\)\)\[1\] = auth\.uid\(\)::text/);
+  assert.match(sql, /file_size_limit/);
+  assert.match(sql, /allowed_mime_types/);
+});
+
 test('the founding period end date is empty or a real YYYY-MM-DD date', () => {
   // A typo here would make the practitioner page quietly say nothing, so catch it before it ships.
   const m = read('lib/pricing.js').match(/export const FOUNDING_PERIOD_ENDS = (null|'([^']*)');/);
@@ -170,7 +325,7 @@ test('every public page has its own title and a description of 155 characters or
 });
 
 test('private areas are marked noindex', () => {
-  for (const dir of ['login', 'signup/client', 'signup/practitioner', 'account', 'practitioner', 'reset-password', 'version']) {
+  for (const dir of ['login', 'signup/client', 'signup/practitioner', 'account', 'practitioner', 'admin', 'reset-password', 'version']) {
     const files = [`app/${dir}/layout.jsx`, `app/${dir}/page.jsx`].filter((f) => existsSync(join(root, f)));
     assert.ok(files.some((f) => read(f).includes('privateMeta(')), `app/${dir} should use privateMeta`);
   }

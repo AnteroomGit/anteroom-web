@@ -45,7 +45,7 @@ export default function PractitionerMap({ practitioners, onBook }) {
                     padding: '0.4rem 0.7rem', fontSize: 'var(--text-xs)', cursor: 'pointer', width: '100%',
                   }}
                 >
-                  Book consultation
+                  Request a consultation
                 </button>
               </div>
             </Popup>
