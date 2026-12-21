@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown, ChevronUp, FileDown, LineChart } from 'lucide-react';
+import { ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import PractitionerAccountNav from '../../components/PractitionerAccountNav';
+import PractitionerBriefing from '../../components/PractitionerBriefing';
 import { supabase } from '../../../lib/supabase';
+import { isUsable } from '../../../lib/documents';
 
 const STATUSES = ['New', 'Consulted', 'Engaged: SBR', 'Engaged: VA', 'Engaged: Liquidation', 'Engaged: Other', 'No further action'];
 
@@ -17,8 +19,8 @@ export default function PractitionerAppointments() {
   const [expanded, setExpanded] = useState(null);
   const [generatingId, setGeneratingId] = useState(null);
   const [genError, setGenError] = useState(null);
-  const [reportLoadingId, setReportLoadingId] = useState(null);
-  const [reportError, setReportError] = useState(null);
+  // The files each director has added, grouped by appointment.
+  const [docsByAppt, setDocsByAppt] = useState({});
   const [notes, setNotes] = useState({}); // { [appointmentId]: noteText }
   const [savingNoteId, setSavingNoteId] = useState(null);
 
@@ -39,6 +41,22 @@ export default function PractitionerAppointments() {
         .order('appointment_date', { ascending: true, nullsFirst: false });
 
       setAppointments(data || []);
+
+      // The files the director has added. If the table is not there yet, the
+      // page carries on without them.
+      const ids = (data || []).map((a) => a.id);
+      if (ids.length) {
+        const { data: docRows } = await supabase
+          .from('appointment_documents')
+          .select('id, appointment_id, created_at, status, detected_type, item_key, file_name, entity_name, period_start, period_end, as_at, note, issues')
+          .in('appointment_id', ids);
+        const grouped = {};
+        (docRows || []).forEach((d) => {
+          if (!grouped[d.appointment_id]) grouped[d.appointment_id] = [];
+          grouped[d.appointment_id].push(d);
+        });
+        setDocsByAppt(grouped);
+      }
 
       // Own table, own RLS -- see the schema comment on appointment_notes
       // for why this isn't just a column on appointments itself.
@@ -97,31 +115,12 @@ export default function PractitionerAppointments() {
     }
   }
 
-  async function handleGenerateFinancialReport(appointmentId) {
-    setReportLoadingId(appointmentId);
-    setReportError(null);
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      const res = await fetch('/api/integrations/generate-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ appointmentId, accessToken: session?.access_token }),
-      });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error || 'Could not generate the financial report');
-
-      // Update this appointment in place so the report shows immediately
-      // without a full reload of the list.
-      setAppointments((prev) => prev.map((a) => (
-        a.id === appointmentId
-          ? { ...a, financial_report: { text: body.report, provider: body.provider }, financial_report_generated_at: new Date().toISOString() }
-          : a
-      )));
-    } catch (err) {
-      setReportError(err.message);
-    } finally {
-      setReportLoadingId(null);
-    }
+  // A briefing was just written (or refreshed): show it straight away without
+  // reloading the list.
+  function handleBuilt(appointmentId, report, builtAt) {
+    setAppointments((prev) => prev.map((a) => (
+      a.id === appointmentId ? { ...a, financial_report: report, financial_report_generated_at: builtAt } : a
+    )));
   }
 
   if (loading) {
@@ -201,6 +200,11 @@ export default function PractitionerAppointments() {
                     <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
                       {a.triage_summary || 'No summary recorded'}, {a.slot_time}
                     </div>
+                    {a.financial_report ? (
+                      <span className="ar-tag" style={{ display: 'inline-block', marginTop: '0.3rem' }}>Briefing ready</span>
+                    ) : (docsByAppt[a.id] || []).some(isUsable) ? (
+                      <span className="ar-tag" style={{ display: 'inline-block', marginTop: '0.3rem', background: 'var(--amber-tint)', color: 'var(--amber)' }}>Files in, no briefing yet</span>
+                    ) : null}
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
                     <select
@@ -229,33 +233,9 @@ export default function PractitionerAppointments() {
                         <FileDown size={19} />
                         {generatingId === a.id ? 'Generating summary...' : 'Download case summary (PDF)'}
                       </button>
-
-                      <button
-                        className="ar-btn-ghost"
-                        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', width: 'auto' }}
-                        onClick={(e) => { e.stopPropagation(); handleGenerateFinancialReport(a.id); }}
-                        disabled={reportLoadingId === a.id}
-                      >
-                        <LineChart size={19} />
-                        {reportLoadingId === a.id
-                          ? 'Reading their books...'
-                          : a.financial_report ? 'Refresh financial briefing' : 'Generate financial briefing'}
-                      </button>
                     </div>
 
-                    {reportError && (
-                      <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{reportError}</p>
-                    )}
-
-                    {a.financial_report && (
-                      <div style={{ marginBottom: '1rem', padding: '0.9rem', background: 'var(--paper)', borderRadius: 'var(--radius-md)' }}>
-                        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginBottom: '0.5rem' }}>
-                          Financial briefing, from their connected {a.financial_report.provider === 'xero' ? 'Xero' : a.financial_report.provider === 'myob' ? 'MYOB' : 'Manager.io'} account.
-                          Background reading only, not a substitute for your own review of the full books.
-                        </div>
-                        <div style={{ fontSize: 'var(--text-sm)', whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{a.financial_report.text}</div>
-                      </div>
-                    )}
+                    <PractitionerBriefing appointment={a} docs={docsByAppt[a.id] || []} onBuilt={handleBuilt} />
 
                     <div style={{ marginBottom: '1rem' }}>
                       <p style={{ fontWeight: 600, marginBottom: '0.3rem' }}>Your private notes</p>

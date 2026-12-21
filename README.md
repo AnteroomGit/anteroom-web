@@ -29,6 +29,7 @@ Open http://localhost:3000.
 | Free period end date and monthly price | `lib/pricing.js` (the price stays blank until you decide; the end date is hidden by the page itself once the day has passed) |
 | Triage questions and results | `lib/triageQuestions.js` and `app/constants.js`. Change these with care. |
 | Database setup and changes | `supabase-schema.sql` and `supabase-migrations/` |
+| What a director is asked to add before a call, and how files are judged | `lib/documents.js` (the AI side is `lib/documentAi.js`) |
 | Release label | `lib/build.js` |
 
 ## What is real and what is not
@@ -47,8 +48,18 @@ Open http://localhost:3000.
   when `RESEND_API_KEY` and `EMAIL_FROM` are set (a copy goes to
   `CONTACT_NOTIFY_TO`). Without those two settings nothing is emailed, and a
   line in the server log says so.
-- Files cannot be sent through AnteRoom yet. The request screen says so. Do
-  not add an upload box until storage, access rules and a privacy review exist.
+- Directors can add reports (PDF, screenshot or CSV) on the "Get ready for
+  your call" page, which they reach after sending a request. An AI service
+  reads each file, we keep only a short summary of the figures in
+  `appointment_documents` (readable only by that director and the practitioner
+  they asked), and the file itself is thrown away, never stored. The homepage
+  and the request form have no upload box, and a test checks that. The list of
+  what is asked for lives in `CHECKLIST` in `lib/documents.js`. A solicitor
+  should review the privacy and terms wording for this.
+- Connecting Xero, MYOB or Manager.io is switched off
+  (`NEXT_PUBLIC_LIVE_CONNECTIONS`, see `lib/connections.js`). The routes
+  refuse and the menu hides the page. Do not switch it on until the hardening
+  listed in `.env.local.example` is done.
 - The contact form and the "tell me when someone is listed" form save to the
   `contact_messages` table. Waitlist rows start with `[Waitlist]`. If
   `RESEND_API_KEY` is set you are also emailed. Someone has to read that table.

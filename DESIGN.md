@@ -81,6 +81,12 @@ account and practitioner layouts. The practitioner area has a thin teal bar
 down the left edge (`.ar-practitioner-rail`) and a small "Practitioner"
 badge in the header so a practitioner always knows where they are.
 
+The "Get ready for your call" page uses the `.ar-prep-*` classes: a plain
+checklist with a round tick per row (the only icon on the page, because it
+shows a state), one dashed drop area, and calm amber or clay text for a file
+that is old or unusable. Nothing on it is decoration, and a file we cannot
+use says why in one sentence and what to do instead.
+
 ## Motion
 
 Almost none. The results screen fades in once and quiz steps slide in. Both

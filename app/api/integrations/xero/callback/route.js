@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { exchangeXeroCode, getXeroTenantId } from '../../../../../lib/integrations/xero';
+import { liveConnectionsOn, CONNECTIONS_OFF_MESSAGE } from '../../../../../lib/connections';
 
 // This route is reached by the user's browser being redirected here
 // directly by Xero -- unlike every other route in this app, there's no
@@ -22,6 +23,7 @@ const supabaseAdmin = createClient(
 );
 
 export async function GET(request) {
+  if (!liveConnectionsOn()) return Response.json({ error: CONNECTIONS_OFF_MESSAGE }, { status: 404 });
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
   const state = searchParams.get('state');

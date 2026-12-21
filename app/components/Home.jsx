@@ -1051,13 +1051,14 @@ function PortalScreen({ practitioner, onDone, onBack }) {
         </>
       )}
 
-      {/* This used to be a file picker. It only listed the file names on
-          screen and never sent anything, so it is gone until uploads are
-          real. The text says so rather than hinting at it. */}
+      {/* This used to be a file picker that only listed the file names on
+          screen and never sent anything. Adding files now has its own page,
+          reached after the request is sent (see "Get ready for your call"),
+          so nobody is asked for their books before a real person is involved. */}
       <p className="ar-label">Documents</p>
       <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', margin: '0 0 1rem', lineHeight: 1.55 }}>
-        AnteRoom can&apos;t send files to a practitioner yet. Keep your notice and any recent
-        financial statements handy to show them when you speak.
+        Once you have sent this request you can add your latest reports, and we will write {practitioner.name} a
+        short briefing from them. Keep any notice you have received handy as well.
       </p>
 
       <label className="ar-label" htmlFor={notesId}>Anything else worth mentioning?</label>
@@ -1095,6 +1096,11 @@ function ConfirmedScreen({ practitioner, slot, date, onHome }) {
       <p style={{ fontSize: 'var(--text-base)', color: 'var(--ink-soft)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
         They&apos;ll see it in their AnteRoom dashboard but may not check it straight away. If your
         deadline is close, speak to a registered liquidator or your accountant today as well.
+      </p>
+      <p style={{ fontSize: 'var(--text-base)', color: 'var(--ink-soft)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
+        To make the call count, you can add your latest reports now and we will write {practitioner.name} a
+        short briefing. It is optional.{' '}
+        <a href="/account/appointments" style={{ color: 'var(--brand)' }}>Get ready for your call</a>
       </p>
       <button className="ar-btn-ghost" onClick={onHome}>Back to home</button>
     </div>

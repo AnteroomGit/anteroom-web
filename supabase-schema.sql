@@ -477,3 +477,12 @@ begin
   return new;
 end;
 $$;
+
+
+-- =====================================================================
+-- v76 (2026-12-22): files a director adds before a call
+-- The table behind the "Get ready for your call" page lives in
+-- supabase-migrations/2026-12-22_appointment_documents.sql. Run that file
+-- (it is safe to run twice). It also makes sure appointments has the
+-- financial_report columns, which are defined further up in this file.
+-- =====================================================================

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { testManagerConnection } from '../../../../../lib/integrations/manager';
+import { liveConnectionsOn, CONNECTIONS_OFF_MESSAGE } from '../../../../../lib/connections';
 
 // Unlike Xero/MYOB, this route is called directly from the client's own
 // browser while they're logged in (a form submit, not an OAuth redirect),
@@ -7,6 +8,7 @@ import { testManagerConnection } from '../../../../../lib/integrations/manager';
 // pattern as every other ordinary route in this app -- no service role
 // key needed here, matching generate-summary.js's approach.
 export async function POST(request) {
+  if (!liveConnectionsOn()) return Response.json({ error: CONNECTIONS_OFF_MESSAGE }, { status: 404 });
   try {
     const { subdomain, apiKey, accessToken } = await request.json();
     if (!subdomain || !apiKey || !accessToken) {

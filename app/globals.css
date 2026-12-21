@@ -752,3 +752,60 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 @media (max-width: 1100px) {
   .ar-admin-grid, .ar-admin-edit-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------------------------------------------------------------
+   Get ready for your call: the file drop and the checklist
+   (app/account/appointments/[id]/prepare/page.jsx)
+--------------------------------------------------------------- */
+.ar-prep-points { margin: 0 0 var(--space-5); padding-left: 1.2rem; font-size: var(--text-sm); color: var(--ink-soft); }
+.ar-prep-points li { margin-bottom: 0.25rem; }
+.ar-prep-small { font-size: var(--text-xs); color: var(--ink-soft); }
+
+.ar-prep-drop {
+  border: 2px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--paper-raised);
+  padding: var(--space-6) var(--space-5); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.ar-prep-drop.over { border-color: var(--brand); background: var(--brand-tint); }
+
+.ar-prep-results { list-style: none; margin: var(--space-3) 0 0; padding: 0; font-size: var(--text-sm); }
+.ar-prep-result { display: flex; flex-wrap: wrap; gap: 0.15rem var(--space-3); padding: 0.4rem 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+.ar-prep-result-name { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.ar-prep-result.done { color: var(--sage); }
+.ar-prep-result.warn { color: var(--amber); }
+.ar-prep-result.failed { color: var(--clay); }
+
+.ar-prep-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+.ar-prep-row {
+  display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; gap: var(--space-3);
+  padding: var(--space-4) 0; border-top: 1px solid var(--line); align-items: start;
+}
+.ar-prep-tick {
+  width: 1.4rem; height: 1.4rem; margin-top: 0.1rem; border: 2px solid var(--line-strong); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #fff;
+}
+.ar-prep-tick.done { background: var(--sage); border-color: var(--sage); }
+.ar-prep-tick.old { border-color: var(--amber); }
+.ar-prep-label { font-weight: 600; }
+.ar-prep-detail { font-size: var(--text-sm); color: var(--ink-soft); }
+.ar-prep-file { margin-top: var(--space-2); font-size: var(--text-sm); }
+.ar-prep-file-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.ar-prep-remove {
+  background: transparent; border: none; padding: 0.1rem 0.25rem; cursor: pointer; white-space: nowrap;
+  color: var(--ink-soft); font-size: var(--text-xs); text-decoration: underline;
+}
+.ar-prep-remove:hover { color: var(--clay); }
+.ar-prep-issue { margin-top: 0.15rem; color: var(--amber); font-size: var(--text-xs); }
+.ar-prep-how { margin-top: var(--space-2); font-size: var(--text-sm); }
+.ar-prep-how summary { cursor: pointer; color: var(--brand); font-weight: 500; }
+.ar-prep-how p { margin: var(--space-2) 0 0; color: var(--ink-soft); }
+@media (max-width: 640px) {
+  .ar-prep-row { grid-template-columns: 1.75rem minmax(0, 1fr); }
+  .ar-prep-action { grid-column: 2; }
+  .ar-prep-drop { padding: var(--space-5) var(--space-4); }
+}
+.ar-prep-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;
+  margin-top: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line);
+}

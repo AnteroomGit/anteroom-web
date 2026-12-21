@@ -14,7 +14,7 @@ export default function Terms() {
       <Header />
       <div className="ar-prose">
         <h1>Terms of Service</h1>
-        <p className="muted">Last updated: 10 September 2026</p>
+        <p className="muted">Last updated: 22 December 2026</p>
 
         <p>
           These terms form the agreement between you and AnteRoom for using our platform.
@@ -52,18 +52,20 @@ export default function Terms() {
           document.
         </p>
 
-        <h2>4. Connecting accounting software</h2>
+        <h2>4. Adding reports and documents</h2>
         <p>
-          If you choose to connect Xero, MYOB, or Manager.io, you authorise AnteRoom to access
-          the financial reports made available through that connection (such as your profit and
-          loss, balance sheet, and aged payables) for the sole purpose of generating a briefing
-          for a practitioner you have booked a consultation with. You can disconnect at any time
-          from your account settings, which stops any future access; it doesn't retract a
-          briefing already generated and shared with a practitioner. AnteRoom doesn't verify the
-          accuracy of the data your accounting software returns, that responsibility (and the
-          accuracy of your own books) remains yours and your accounting software provider's, not
-          ours. Your relationship with Xero, MYOB, or Manager.io is governed by their own terms,
-          separately from these.
+          You can choose to add reports and documents (such as a profit and loss, a balance
+          sheet, ATO account balances or ATO letters) ahead of a consultation. By adding a
+          file you authorise AnteRoom to have it read by an AI service and to keep a short
+          summary of the figures it shows, for the sole purpose of writing a briefing for a
+          practitioner you have booked a consultation with. We do not keep the file itself. You
+          can remove a file at any time from your appointment page, which deletes its summary
+          and any briefing written using it; it doesn't retract anything a practitioner has
+          already read. AnteRoom doesn't verify the accuracy of the files you add or of what
+          the AI reads from them: the accuracy of your own books and records remains your
+          responsibility, and the AI can make mistakes. Please only add files about a business
+          you are entitled to share information about. Connecting accounting software directly
+          (Xero, MYOB, or Manager.io) is not available at the moment.
         </p>
 
         <h2>5. For practitioners</h2>
@@ -88,11 +90,12 @@ export default function Terms() {
           receive referrals under any circumstances.
         </p>
         <p>
-          Where a director has connected accounting software and generated a financial briefing
-          ahead of your consultation with them, that briefing is factual background material
-          only. It is not advice, does not diagnose insolvency or recommend a pathway, and does
-          not substitute for your own review of the director's actual books before forming any
-          professional opinion.
+          Where a director has added reports ahead of your consultation and a financial briefing
+          has been written from them, that briefing is AI-written background material only. It
+          draws on files the director supplied, and the figures have not been checked against
+          their books. It is not advice, does not diagnose insolvency or recommend a pathway,
+          and does not substitute for your own review of the director's actual books before
+          forming any professional opinion.
         </p>
 
         <h2>6. Fees for directors</h2>
@@ -113,7 +116,7 @@ export default function Terms() {
         <p>
           We aim to keep AnteRoom available and working properly, but we don't guarantee
           uninterrupted or error-free access. We may suspend, restrict, or change any part of
-          the platform, including a specific feature such as an accounting software connection,
+          the platform, including a specific feature such as reading uploaded reports,
           at any time, including for maintenance or if a third-party provider we rely on changes
           or withdraws their own service.
         </p>
@@ -125,14 +128,14 @@ export default function Terms() {
           checked it, and may not reflect real-time changes. We encourage you to independently
           verify a practitioner's current registration before engaging them. AnteRoom is not
           responsible for the accuracy of information a practitioner or a third-party service
-          (including Xero, MYOB, or Manager.io) provides.
+          provides.
         </p>
 
         <h2>10. Intellectual property</h2>
         <p>
           AnteRoom and its content, branding, and underlying software belong to us or our
           licensors. You retain ownership of the information you submit (such as your triage
-          answers, documents, or connected accounting data), and by submitting it you grant us a
+          answers and the reports you add), and by submitting it you grant us a
           licence to use it for the purposes described in our{' '}
           <a href="/privacy">Privacy Policy</a>, including generating summaries and briefings
           and sharing them with a practitioner you've chosen to book with.
@@ -151,8 +154,8 @@ export default function Terms() {
           AnteRoom is provided on an "as is" basis. To the extent permitted by law, we're not
           liable for decisions made based on triage results or an AI-generated summary or
           briefing, for the conduct or advice of any practitioner you connect with through the
-          platform, or for the accuracy of data retrieved from a connected accounting software
-          provider. Nothing in these terms excludes a right or remedy you have under the
+          platform, or for the accuracy of the files you add or of what is read from them.
+          Nothing in these terms excludes a right or remedy you have under the
           Australian Consumer Law that can't lawfully be excluded. To the extent permitted by
           law, you agree to indemnify AnteRoom against any loss arising from your breach of
           these terms or your misuse of the platform.

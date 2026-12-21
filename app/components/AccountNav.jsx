@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import { liveConnectionsOn } from '../../lib/connections';
 
 function AccountNav({ active }) {
   const router = useRouter();
@@ -12,7 +13,9 @@ function AccountNav({ active }) {
     { id: 'integrations', label: 'Accounting software', href: '/account/integrations' },
     { id: 'security', label: 'Security', href: '/account/security' },
     { id: 'notifications', label: 'Notifications', href: '/account/notifications' },
-  ];
+  // Connecting Xero or MYOB is switched off for now (see lib/connections.js),
+  // so the menu does not offer it. Reports are added on the appointment page.
+  ].filter((i) => i.id !== 'integrations' || liveConnectionsOn());
 
   async function handleLogout() {
     await supabase.auth.signOut();

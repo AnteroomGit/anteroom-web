@@ -14,7 +14,7 @@ export default function Privacy() {
       <Header />
       <div className="ar-prose">
         <h1>Privacy Policy</h1>
-        <p className="muted">Last updated: 24 November 2026</p>
+        <p className="muted">Last updated: 22 December 2026</p>
 
         <p>
           This policy explains what personal information AnteRoom collects, why, how it's used
@@ -57,9 +57,10 @@ export default function Privacy() {
             professional could help.</li>
           <li>Lets a director search for and book a consultation with a verified practitioner
             from our network.</li>
-          <li>Optionally, lets a director connect their accounting software (currently Xero,
-            MYOB, or Manager.io) so a practitioner they've booked with can review an
-            AI-generated summary of their actual financial position ahead of that meeting.</li>
+          <li>Optionally, lets a director add their latest financial reports (for example a
+            profit and loss, a balance sheet, ATO account balances or ATO letters) as files, so
+            the practitioner they have asked to speak with can read an AI-written briefing of
+            their financial position ahead of that meeting.</li>
           <li>Lets practitioners create a profile, get verified against the relevant
             professional register, and receive appointment referrals.</li>
         </ul>
@@ -82,25 +83,24 @@ export default function Privacy() {
           triage answers and notes attached to any consultation you book.
         </p>
 
-        <h3>If you connect accounting software</h3>
+        <h3>If you add reports and documents ahead of a call</h3>
         <p>
-          If you choose to connect Xero, MYOB, or Manager.io from your account settings, we
-          collect and store the access credentials needed to read your financial reports (for
-          Xero and MYOB, this is an authorisation token you grant through their own login
-          screen, not your Xero or MYOB password itself; for Manager.io, it's an API key you
-          generate and paste in yourself). Once connected, and only once you have an appointment
-          booked with a specific practitioner, we retrieve financial reports such as your
-          profit and loss, balance sheet, and aged payables directly from that software, to
-          generate a written briefing for that practitioner. This connection is entirely
-          optional, can be disconnected at any time from your account settings, and is never
-          used for any purpose beyond generating that briefing for a practitioner you've
-          actually chosen to meet with.
+          If you choose to add reports or documents ahead of a call (for example a profit and
+          loss, a balance sheet, an aged payables report, your ATO account balances, ATO
+          letters, a BAS or bank statements), we send each file to our AI provider to be read.
+          The AI works out what the file is and pulls out the figures a practitioner would want
+          to see. We keep the file's name and size, a fingerprint of it (used only to spot the
+          same file being added twice), what kind of document it is, the business name and
+          dates shown on it, and a short written summary of the figures. We do not keep the
+          file itself. We then use those summaries to write a short briefing for the
+          practitioner you have asked to speak with. This is entirely optional. You can remove
+          any file from your appointment page at any time.
         </p>
 
-        <h3>If you upload documents</h3>
+        <h3>Accounting software connections</h3>
         <p>
-          If you choose to add financial statements, ATO correspondence, or other documents
-          ahead of a consultation, we collect and store those files.
+          Connecting accounting software directly (Xero, MYOB, or Manager.io) is not available
+          at the moment. If we offer it in future, we will update this policy first.
         </p>
 
         <h3>If you sign up as a practitioner</h3>
@@ -126,11 +126,11 @@ export default function Privacy() {
           authorised by law.
         </p>
         <p>
-          Your triage answers, documents, and any connected accounting data are{' '}
+          Your triage answers, any reports or documents you add, and the briefing written from them are{' '}
           <strong>only</strong> shared with a specific practitioner after you have separately
           and explicitly agreed to that at the point of booking, not as part of a general
           signup agreement. You will always see exactly who you're sharing information with
-          before you share it, and you can decline to add any document, connection, or detail
+          before you share it, and you can decline to add any document or detail
           you're not comfortable sharing. We do not share your information with any
           practitioner you haven't chosen to book with.
         </p>
@@ -153,18 +153,17 @@ export default function Privacy() {
           We disclose information to third-party service providers who help us run the
           platform, bound by confidentiality and, where applicable, their own privacy and
           security obligations. These currently include our hosting and infrastructure
-          providers, our database and authentication provider, our AI provider (for generating
-          case summaries and financial briefings), and, if you choose to connect them, Xero,
-          MYOB, or Manager.io.
+          providers, our database and authentication provider, and our AI provider (for reading
+          the files you add, and for generating case summaries and financial briefings).
         </p>
 
         <h2>5. Automated decision-making and AI-generated content</h2>
         <p>
           AnteRoom uses rules-based logic to turn your triage answers into general information
           about which pathway may be relevant to your situation, and, separately, uses an AI
-          model to write a plain-language summary of your triage answers, and (where you've
-          connected accounting software) a briefing on your financial position, for a
-          practitioner to read ahead of your consultation.
+          model to read the files you add, to write a plain-language summary of your triage
+          answers, and (where you have added reports ahead of a call) to write a briefing on
+          your financial position, for a practitioner to read ahead of your consultation.
         </p>
         <p>
           None of this is a decision about you in any legal or clinical sense, and none of it
@@ -194,9 +193,10 @@ export default function Privacy() {
           A practitioner's profile information (name, firm, registration status, specialty
           areas) may be displayed publicly on AnteRoom so that directors can make an informed
           choice about who to contact. Verification details used to confirm registration status
-          are kept for our records and are not displayed publicly. A director's triage answers
-          and any documents or connected accounting data are shared with a practitioner only
-          once that director has booked a consultation with them specifically.
+          are kept for our records and are not displayed publicly. A director's triage answers,
+          and any reports or documents they add and the briefing written from them, are shared
+          with a practitioner only once that director has booked a consultation with them
+          specifically.
         </p>
 
         <h2>8. Security</h2>
@@ -216,10 +216,10 @@ export default function Privacy() {
           We keep your information for as long as your account is active, and for a reasonable
           period afterward in case you return, unless you ask us to delete it sooner or we're
           required to keep it longer by law (for example, some records may need to be retained
-          for tax or accounting purposes). If you disconnect an accounting software connection,
-          we delete the stored access credentials for that connection; previously generated
-          briefings remain attached to the relevant appointment unless you ask us to delete
-          them too.
+          for tax or accounting purposes). If you remove a file from your appointment page, we
+          delete the summary we kept of it, and any briefing that was written using it. A
+          briefing built only from files you have kept stays attached to the relevant
+          appointment unless you ask us to delete it.
         </p>
 
         <h2>10. Cookies</h2>
@@ -276,7 +276,7 @@ export default function Privacy() {
         <h2>Not advice</h2>
         <p>
           AnteRoom provides general information only. Nothing on this site, including anything
-          generated from your triage answers or connected accounting data, is legal, financial,
+          generated from your triage answers or the reports you add, is legal, financial,
           or professional advice.
         </p>
       </div>

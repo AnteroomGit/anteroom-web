@@ -7,6 +7,7 @@ import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import AccountNav from '../../components/AccountNav';
 import { supabase } from '../../../lib/supabase';
+import { liveConnectionsOn } from '../../../lib/connections';
 
 const PROVIDERS = [
   { id: 'xero', name: 'Xero', blurb: 'Connects with one click, and disconnects the same way.' },
@@ -109,6 +110,10 @@ export default function Integrations() {
     );
   }
 
+  // Connecting is switched off (see lib/connections.js). A connection someone
+  // already has is still listed, so it can be disconnected.
+  const live = liveConnectionsOn();
+
   return (
     <div className="ar-root">
       <Header />
@@ -116,9 +121,21 @@ export default function Integrations() {
         <AccountNav active="integrations" />
         <div>
           <h2 className="ar-h2" style={{ marginTop: 0 }}>Accounting software</h2>
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: '-0.5rem', marginBottom: '1.25rem' }}>
-            Connect your books so your practitioner has a clear financial picture before your first meeting, rather than starting from scratch. This is entirely optional, and only ever shared with a practitioner you actually book an appointment with.
-          </p>
+          {live ? (
+            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: '-0.5rem', marginBottom: '1.25rem' }}>
+              Connect your books so your practitioner has a clear financial picture before your first meeting, rather than starting from scratch. This is entirely optional, and only ever shared with a practitioner you actually book an appointment with.
+            </p>
+          ) : (
+            // Not a row of buttons that do nothing: connecting is off for now, so this says so
+            // and points to what works today.
+            <div className="ar-callout">
+              <p>
+                Connecting Xero, MYOB or Manager.io is not available yet. For now, add your reports as files from your{' '}
+                <a href="/account/appointments" style={{ color: 'var(--brand)' }}>appointment page</a>.
+                That works with any accounting software.
+              </p>
+            </div>
+          )}
 
           {notice && (
             <p style={{
@@ -130,7 +147,7 @@ export default function Integrations() {
           )}
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-            {PROVIDERS.map((p) => {
+            {PROVIDERS.filter((p) => live || connections[p.id]).map((p) => {
               const conn = connections[p.id];
               return (
                 <div key={p.id} className="ar-card">

@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { exchangeMyobCode, getMyobCompanyFile } from '../../../../../lib/integrations/myob';
+import { liveConnectionsOn, CONNECTIONS_OFF_MESSAGE } from '../../../../../lib/connections';
 
 // Same service-role exception as the Xero callback, for the same reason:
 // this request arrives with no Supabase session attached. See that file's
@@ -10,6 +11,7 @@ const supabaseAdmin = createClient(
 );
 
 export async function GET(request) {
+  if (!liveConnectionsOn()) return Response.json({ error: CONNECTIONS_OFF_MESSAGE }, { status: 404 });
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
   const state = searchParams.get('state');
