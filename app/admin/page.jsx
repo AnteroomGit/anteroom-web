@@ -241,7 +241,7 @@ export default function AdminPage() {
                 <label className="ar-label" htmlFor="admin-bio">Short bio</label>
                 <AutoTextarea id="admin-bio" rows={4} value={draft.bio} onChange={(e) => set('bio', e.target.value)} />
                 <p className="ar-admin-note" style={{ fontSize: 'var(--text-xs)', margin: '0.3rem 0 1rem' }}>
-                  {draft.bio.length} of 1200 characters. Directors see the first few lines on the card.
+                  {draft.bio.length} of 1200 characters. Directors see the first few lines on the card and can open the rest with Read full bio.
                 </p>
 
                 <span className="ar-label">Firm address</span>

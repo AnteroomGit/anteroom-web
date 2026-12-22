@@ -58,6 +58,22 @@ no glow, no stock photos and no icons used as decoration.
 - `.ar-card` is for a thing a person acts on (a practitioner, a form panel).
   It is a flex column so a button can sit at the bottom with
   `.ar-card-action`.
+- A practitioner on the results page is a wide row card, one under the other
+  (`.ar-prac-list`, `.ar-prac`, `PractitionerCard` in `Home.jsx`), not a grid
+  of narrow tiles: there are only a handful of them, each has a long bio, and
+  a director is comparing a few people. The card follows the width of the
+  space it is in, not the screen (a container query on `.ar-prac`). Narrow
+  (a phone, or the 300px preview on the profile and admin pages): everything
+  stacks and the button is last. 44rem and up: who they are and their bio on
+  the left, next available time and the button in a column on the right.
+  80rem and up: who they are | bio and services | time and button.
+- A bio shows its first four lines. When it is longer than that, a "Read full
+  bio" button opens the rest in place and becomes "Show less"
+  (`PractitionerBio` in `Home.jsx`). The button is there only when the text is
+  really cut off, which is measured, because a "Read more" that reveals
+  nothing is a control that does nothing. The line count in `BIO_PREVIEW_LINES`
+  and `-webkit-line-clamp` in `.ar-card-bio` must match, and paragraphs in a
+  bio stay paragraphs (`white-space: pre-line`).
 - Reading pages use `.ar-prose`: a column about 42rem wide, lined up with the
   left edge of the page head above it.
 - Guides use `GuideLayout`: page head, then the article on the left and a

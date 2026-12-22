@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useId, useMemo, useSyncExternalStore } from 'react';
+import { useState, useEffect, useId, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, ShieldCheck, Clock, Check } from 'lucide-react';
 import AutoTextarea from './AutoTextarea';
@@ -353,45 +353,123 @@ function formatPreferredDate(iso) {
 /* ---------------------------------------------------------------
    Small components
 --------------------------------------------------------------- */
-export function PractitionerCard({ p, onBook }) {
+// useLayoutEffect only prints a warning on the server, so use useEffect there.
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// How many lines of a bio show before the "Read full bio" button appears.
+const BIO_PREVIEW_LINES = 4;
+
+// A practitioner's bio. It shows the first few lines, and a button opens the
+// rest in place. The button is only there when the text really is cut off. That
+// is measured, so it follows the width of the card and the size of the text.
+// A "Read more" that reveals nothing would be a control that does nothing.
+function PractitionerBio({ text, name }) {
+  const bioId = useId();
+  const textRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [longBio, setLongBio] = useState(false);
+
+  useIsoLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return undefined;
+    let stopped = false;
+    const measure = () => {
+      if (stopped) return;
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+      // scrollHeight is the whole text, open or not, so this answers "would it
+      // be cut off?" in both states.
+      setLongBio(
+        lineHeight > 0
+          ? el.scrollHeight > lineHeight * BIO_PREVIEW_LINES + 1
+          : el.scrollHeight > el.clientHeight + 1
+      );
+    };
+    measure();
+    // The lines change when the window or the card changes width.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    if (observer) observer.observe(el);
+    // A font that arrives after the first measure moves where lines break.
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    return () => {
+      stopped = true;
+      if (observer) observer.disconnect();
+    };
+  }, [text]);
+
   return (
-    <div className="ar-card">
-      <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-        <PractitionerAvatar url={p.avatar_url} name={p.name} initials={p.initials} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 700, fontSize: 'var(--text-md)', lineHeight: 1.25 }}>{p.name}</div>
-          {p.verified && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', color: 'var(--sage)', fontSize: 'var(--text-xs)', fontWeight: 600, marginTop: '0.1rem' }}>
-              <ShieldCheck size={15} aria-hidden="true" /> Verified
+    <>
+      <p id={bioId} ref={textRef} className={`ar-card-bio${open ? ' open' : ''}`}>{text}</p>
+      {(longBio || open) && (
+        <button
+          type="button" className="ar-link-btn ar-bio-toggle"
+          aria-expanded={open} aria-controls={bioId} onClick={() => setOpen((v) => !v)}
+        >
+          {open ? 'Show less' : 'Read full bio'}
+          <span className="ar-sr-only"> for {name}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
+// One practitioner. On a computer the card is a wide row: who they are, what
+// they say about themselves, and when they are free with the button. On a
+// phone those stack. The layout follows the width of the space the card sits
+// in (see .ar-prac in globals.css), so the narrow previews on the profile and
+// admin pages stack too.
+export function PractitionerCard({ p, onBook }) {
+  const nameId = useId();
+  const tags = p.tags || [];
+  const contactNote = p.contact_preference && p.contact_preference !== 'either'
+    ? `Prefers ${p.contact_preference === 'call' ? 'a call' : 'email'} first`
+    : '';
+  return (
+    <article className="ar-prac" aria-labelledby={nameId}>
+      <div className="ar-card ar-prac-card">
+        <div className="ar-prac-id">
+          <PractitionerAvatar url={p.avatar_url} name={p.name} initials={p.initials} size={56} />
+          <div className="ar-prac-who">
+            <div className="ar-prac-namerow">
+              <h3 id={nameId} className="ar-prac-name">{p.name}</h3>
+              {p.verified && (
+                <span className="ar-prac-verified">
+                  <ShieldCheck size={15} aria-hidden="true" /> Verified
+                </span>
+              )}
             </div>
-          )}
-          <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: '0.3rem' }}>{p.title}</div>
-          <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>{p.firm}</div>
-          {p.contact_preference && p.contact_preference !== 'either' && (
-            <div style={{ fontSize: 'var(--text-xs)', color: 'var(--brand)', marginTop: '0.2rem' }}>
-              Prefers {p.contact_preference === 'call' ? 'a call' : 'email'} first
-            </div>
-          )}
+            {p.title && <div className="ar-prac-role">{p.title}</div>}
+            {p.firm && <div className="ar-prac-firm">{p.firm}</div>}
+            {p.suburb && (
+              <div className="ar-card-address">
+                <MapPin size={16} aria-hidden="true" /> <span>{p.suburb}</span>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-      {p.bio && <p className="ar-card-bio">{p.bio}</p>}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', borderTop: '1px solid var(--line)', paddingTop: '0.6rem', marginTop: '0.2rem' }}>
-        {p.suburb && (
-          <div className="ar-card-address">
-            <MapPin size={16} aria-hidden="true" /> <span>{p.suburb}</span>
+        {(p.bio || tags.length > 0) && (
+          <div className="ar-prac-main">
+            {p.bio && <PractitionerBio text={p.bio} name={p.name} />}
+            {tags.length > 0 && (
+              <div className="ar-prac-tags">
+                {tags.map((t) => <span key={t} className="ar-tag">{t}</span>)}
+              </div>
+            )}
           </div>
         )}
-        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-          {(p.tags || []).map((t) => <span key={t} className="ar-tag">{t}</span>)}
+        <div className="ar-prac-aside">
+          {p.next && (
+            <div className="ar-prac-next">
+              <span className="ar-prac-next-label"><Clock size={16} aria-hidden="true" /> Next available</span>
+              <span className="ar-prac-next-when">{p.next}</span>
+            </div>
+          )}
+          {contactNote && <p className="ar-prac-note">{contactNote}</p>}
+          <button type="button" className="ar-btn-primary ar-card-action" onClick={() => onBook(p)}>
+            Request a consultation
+          </button>
         </div>
-        {p.next && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: 'var(--text-sm)', color: 'var(--brand)' }}>
-            <Clock size={16} aria-hidden="true" /> Next available: {p.next}
-          </div>
-        )}
       </div>
-      <button className="ar-btn-primary ar-card-action" onClick={() => onBook(p)}>Request a consultation</button>
-    </div>
+    </article>
   );
 }
 
@@ -922,9 +1000,10 @@ function ResultsScreen({ type, setType, onBook, result, returning, onStartNew, p
           </p>
         </div>
       ) : view === 'list' ? (
-        <div className="ar-grid">
+        <section className="ar-prac-list" aria-labelledby="ar-prac-list-title">
+          <h2 id="ar-prac-list-title" className="ar-sr-only">Verified practitioners</h2>
           {filtered.map((p) => <PractitionerCard key={p.id} p={p} onBook={onBook} />)}
-        </div>
+        </section>
       ) : (
         <PractitionerMap practitioners={filtered} onBook={onBook} />
       )}

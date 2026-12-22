@@ -463,8 +463,6 @@ html.ar-session-pending .ar-home-landing { visibility: hidden; }
 .ar-type-chip:hover { border-color: var(--brand); color: var(--brand); }
 .ar-type-chip.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; font-weight: 700; }
 
-.ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
-
 /* A result is a rounded panel with a coloured edge. The colour says what kind of result it is. */
 .ar-result-banner {
   border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: var(--radius-md);
@@ -845,12 +843,63 @@ html.ar-session-pending .ar-home-landing { visibility: hidden; }
 /* ---------------------------------------------------------------
    v74: practitioner pictures, bios and the admin page
 --------------------------------------------------------------- */
+/* The bio shows its first four lines (BIO_PREVIEW_LINES in Home.jsx must match)
+   and the "Read full bio" button opens the rest in place. */
 .ar-card-bio {
-  margin: 0.25rem 0 0.1rem; font-size: var(--text-sm); color: var(--ink); line-height: 1.5;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  margin: 0; max-width: 44rem; font-size: var(--text-base); color: var(--ink); line-height: 1.55; white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
+.ar-card-bio.open { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.ar-bio-toggle { align-self: flex-start; font-size: var(--text-sm); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em; }
 .ar-card-address { display: flex; align-items: flex-start; gap: 0.3rem; font-size: var(--text-sm); color: var(--ink-soft); line-height: 1.4; }
 .ar-card-address svg { flex: none; margin-top: 0.12rem; }
+
+/* ---------------------------------------------------------------
+   v80: the practitioner listing
+   One card per practitioner, as wide as the list. The layout follows the
+   width of the space the card is in (a container query), not the width of
+   the screen, so the same card also fits the narrow previews on the profile
+   and admin pages.
+   Narrow: everything stacks and the button comes last.
+   Wider:  who they are and their bio on the left, the next time and the
+           button in a column on the right.
+   Wide:   who they are | bio and services | next time and button.
+--------------------------------------------------------------- */
+.ar-prac-list { display: flex; flex-direction: column; gap: var(--space-4); }
+.ar-prac { container-name: prac; container-type: inline-size; min-width: 0; }
+.ar-prac-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.ar-prac-id { display: flex; align-items: flex-start; gap: var(--space-4); min-width: 0; }
+.ar-prac-who { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.ar-prac-namerow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem var(--space-3); }
+.ar-prac-name { margin: 0; font-size: var(--text-md); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.ar-prac-verified { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--sage); font-size: var(--text-xs); font-weight: 600; }
+.ar-prac-role { font-size: var(--text-sm); color: var(--ink-soft); }
+.ar-prac-firm { font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
+.ar-prac-who .ar-card-address { margin-top: 0.2rem; }
+.ar-prac-main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.ar-prac-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ar-prac-aside { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; border-top: 1px solid var(--line); padding-top: var(--space-4); }
+.ar-prac-next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem var(--space-3); font-size: var(--text-sm); }
+.ar-prac-next-label { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--ink-soft); }
+.ar-prac-next-when { font-weight: 700; color: var(--brand); }
+.ar-prac-note { margin: 0; font-size: var(--text-xs); color: var(--ink-soft); }
+.ar-prac-aside .ar-btn-primary { width: 100%; }
+
+@container prac (max-width: 30rem) {
+  .ar-prac-card { padding: var(--space-4); }
+}
+@container prac (min-width: 44rem) {
+  .ar-prac-card { grid-template-columns: minmax(0, 1fr) 16.5rem; grid-template-areas: "id aside" "main aside"; column-gap: var(--space-6); align-items: start; }
+  .ar-prac-id { grid-area: id; }
+  .ar-prac-main { grid-area: main; }
+  .ar-prac-aside { grid-area: aside; align-self: stretch; border-top: none; padding-top: 0; border-left: 1px solid var(--line); padding-left: var(--space-5); }
+  .ar-prac-next { flex-direction: column; align-items: flex-start; }
+  .ar-prac-next-when { font-size: var(--text-md); }
+}
+@container prac (min-width: 80rem) {
+  .ar-prac-card { grid-template-columns: 22rem minmax(0, 1fr) 17rem; grid-template-areas: "id main aside"; }
+  .ar-prac-main { align-self: stretch; border-left: 1px solid var(--line); padding-left: var(--space-6); }
+}
 
 .ar-photo { margin-bottom: 1.25rem; }
 .ar-photo-row { display: flex; gap: var(--space-4); align-items: flex-start; }

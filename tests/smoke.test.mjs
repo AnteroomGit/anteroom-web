@@ -238,7 +238,7 @@ test('a card shows a picture or initials (never nothing), the bio, and the map g
   const home = read('app/components/Home.jsx');
   assert.match(home, /<PractitionerAvatar /);
   assert.ok(!/e\.target\.style\.display = 'none'/.test(home), 'a broken picture must fall back to initials, not vanish');
-  assert.match(home, /className="ar-card-bio"/);
+  assert.match(home, /ar-card-bio/);
   const columns = home.match(/const PRACTITIONER_COLUMNS = '([^']*verified)';/);
   assert.ok(columns, 'the directors list columns should be findable');
   for (const column of ['lat', 'lng', 'avatar_url', 'bio']) {
@@ -258,6 +258,39 @@ test('a card shows a picture or initials (never nothing), the bio, and the map g
   assert.ok(!/<div className="ar-avatar">\{practitioner\.initials\}<\/div>/.test(home), 'the booking screen should show the picture, not only initials');
   assert.match(home, /<PractitionerAvatar url=\{practitioner\.avatar_url\}/);
   assert.ok(!/Book consultation/.test(read('app/components/PractitionerMap.jsx')));
+});
+
+test('a long bio opens in full, and the practitioner card follows the width it sits in', () => {
+  const home = read('app/components/Home.jsx');
+  const css = read('app/globals.css');
+  // The bio has a real button that says whether it is open, and it only appears
+  // when the text really is cut off (measured), never as a control that does nothing.
+  assert.match(home, /function PractitionerBio\(/);
+  assert.match(home, /aria-expanded=\{open\}/);
+  assert.match(home, /aria-controls=\{bioId\}/);
+  assert.match(home, /Read full bio/);
+  assert.match(home, /Show less/);
+  assert.match(home, /scrollHeight/, 'the button should appear only when the bio is cut off');
+  // The line count in the script and in the stylesheet must agree.
+  assert.match(home, /BIO_PREVIEW_LINES = 4;/);
+  assert.match(css, /-webkit-line-clamp: 4;/);
+  assert.match(css, /\.ar-card-bio\.open \{[^}]*-webkit-line-clamp: unset/);
+  // Paragraphs in a bio stay paragraphs.
+  assert.match(css, /\.ar-card-bio \{[^}]*white-space: pre-line/);
+  // The list is a stack of wide cards, not a grid of narrow tiles.
+  assert.ok(!/className="ar-grid"/.test(home), 'the old narrow tile grid should be gone');
+  assert.ok(!/\.ar-grid\b/.test(css), 'and so should its style');
+  assert.match(home, /className="ar-prac-list"/);
+  assert.match(home, /<article className="ar-prac"/);
+  // Each card measures its own width, so the same card stacks in a narrow preview.
+  assert.match(css, /\.ar-prac \{[^}]*container-type: inline-size/);
+  assert.match(css, /@container prac \(min-width: 44rem\)/);
+  assert.match(css, /@container prac \(min-width: 80rem\)/);
+  assert.match(read('app/practitioner/profile/page.jsx'), /<PractitionerCard /);
+  assert.match(read('app/admin/page.jsx'), /<PractitionerCard /);
+  // The name is a heading inside the card, and the list has one for screen readers.
+  assert.match(home, /<h3 id=\{nameId\} className="ar-prac-name">/);
+  assert.match(home, /<h2 id="ar-prac-list-title" className="ar-sr-only">Verified practitioners<\/h2>/);
 });
 
 test('the avatars storage migration comes with a rollback', () => {
