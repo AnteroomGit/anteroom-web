@@ -8,7 +8,9 @@ import { supabase } from '../../lib/supabase';
 import { useAccount } from '../../lib/account';
 import ConfirmDialog from './ConfirmDialog';
 
-export default function Header({ confirmBeforeHome, onConfirmedHome }) {
+// tone="dark" is for the one page that opens on a dark band (the practitioner
+// page). The header then takes the same dark teal so there is no seam.
+export default function Header({ confirmBeforeHome, onConfirmedHome, tone }) {
   const router = useRouter();
   const [showConfirm, setShowConfirm] = useState(false);
   // undefined while checking, null if logged out, otherwise
@@ -56,7 +58,7 @@ export default function Header({ confirmBeforeHome, onConfirmedHome }) {
     <>
       <a href="#main-content" className="ar-skip-link" onClick={handleSkip}>Skip to main content</a>
       {account?.type === 'practitioner' && <div className="ar-practitioner-rail" aria-hidden="true" />}
-      <div className="ar-header">
+      <div className={tone === 'dark' ? 'ar-header ar-header-dark ar-dark' : 'ar-header'}>
         <Link href="/" onClick={handleLogoClick} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', color: 'inherit' }}>
           <Image src="/images/logo-mark.svg" alt="AnteRoom" width={30} height={30} priority />
           <span className="ar-wordmark" style={{ fontSize: 'var(--text-md)' }}>Ante<span className="ar-wordmark-light">Room</span></span>

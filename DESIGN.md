@@ -16,7 +16,9 @@ Pale grey-green paper, near-black text, one deep teal brand colour, flat
 panels with a 1px line, small corners, and a lot of left-aligned text on a
 single column. There are no gradients, no shadows on cards, no glow, no
 stock photos and no icons used as decoration. Structure comes from rules
-(thin lines) and two-column bands, not from rows of identical cards.
+(thin lines) and two-column bands, not from rows of identical cards. The one
+page that breaks these rules on purpose is the practitioner page, written up
+near the end of this file.
 
 ## Layout
 
@@ -33,7 +35,7 @@ stock photos and no icons used as decoration. Structure comes from rules
   panel). It is a flex column so a button can sit at the bottom with
   `.ar-card-action`.
 - One dark teal band per page at most. Two make the page feel like a
-  template.
+  template. The practitioner page is the one exception.
 - Guides use `GuideLayout`: article on the left, a free check box and the
   list of other guides on the right.
 
@@ -42,8 +44,9 @@ stock photos and no icons used as decoration. Structure comes from rules
 - Public Sans for everything: 400 body, 500 labels, 600 headings and
   buttons, 700 emphasis.
 - Karst (only the 300 and 800 files exist) is for the homepage headline,
-  big numbers and the wordmark. Nothing else. It has no in-between weights,
-  so never use it for body text or fake a weight.
+  big numbers and the wordmark. Nothing else, except on the practitioner
+  page, which also uses it for its section titles. It has no in-between
+  weights, so never use it for body text or fake a weight.
 - `html { font-size: 120% }` on purpose, so 1rem is 19.2px and the text is
   comfortable to read. Do not change it without checking every page.
 - Eight sizes only: `--text-xs`, `--text-sm`, `--text-base`, `--text-md`,
@@ -69,15 +72,15 @@ Defined once on `.ar-root`.
   `--space-7` or more.
 - Corners are 4px for controls and tags, 6px for panels, 8px for dialogs.
   One system, not a different radius on every element.
-- The only shadow is `--shadow-pop`, for dropdowns and dialogs.
+- The only shadow is `--shadow-pop`, for dropdowns and dialogs. The
+  practitioner page's example window has its own soft shadow.
 
 ## Components
 
 All plain CSS classes in `globals.css`: buttons (`.ar-btn-primary`,
 `.ar-btn-ghost`), form parts (`.ar-input`, `.ar-label`,
-`.ar-checkbox-row`), `.ar-tag`, `.ar-hero` with `.ar-keyfacts`,
-`.ar-cta-band`, `.ar-result-banner`, `.ar-sources`, `.ar-founder`, and the
-account and practitioner layouts. The practitioner area has a thin teal bar
+`.ar-checkbox-row`), `.ar-tag`, `.ar-hero`, `.ar-result-banner`,
+`.ar-sources`, `.ar-founder`, and the account and practitioner layouts. The practitioner area has a thin teal bar
 down the left edge (`.ar-practitioner-rail`) and a small "Practitioner"
 badge in the header so a practitioner always knows where they are.
 
@@ -87,11 +90,37 @@ shows a state), one dashed drop area, and calm amber or clay text for a file
 that is old or unusable. Nothing on it is decoration, and a file we cannot
 use says why in one sentence and what to do instead.
 
+## The practitioner page (the one exception)
+
+`/for-practitioners` talks to a registered liquidator deciding whether to
+join, not to a worried director, so it is allowed to be bolder than the rest
+of the site. Everything below is built from the `.ar-pp-*` classes in
+`globals.css`, applies to that page only, and should not be copied onto a
+page a director reads.
+
+- Two dark teal bands: the opening band and the closing call to action. The
+  header takes the same dark teal on this page (`<Header tone="dark" />`) so
+  there is no seam, and no other page uses that option.
+- A product window under the headline that hangs over the bottom edge of
+  the opening band, with a soft shadow. It is a picture of the Appointments
+  screen made from plain markup, with made-up people and figures, and a
+  label at its top says so.
+- Karst 800 for the section titles and the big numbers in the facts band, as
+  well as the headline.
+- Rounder corners (14px and 22px) and pill shaped buttons and labels.
+
+The rules that stay: no fake social proof (every example is labelled as
+made up, and nothing says "trusted by"); only real facts, so the free
+membership end date and the price come from `lib/pricing.js` and the status
+words in the example are the real ones from the Appointments page; no
+decorative icons; no dashes; and every control does something.
+
 ## Motion
 
-Almost none. The results screen fades in once and quiz steps slide in. Both
-switch off for people who ask their device for reduced motion. Do not add
-page-load animation.
+Almost none. The results screen fades in once and quiz steps slide in, and
+the plus sign on the practitioner page's questions turns into a cross when
+one opens. All of these switch off for people who ask their device for
+reduced motion. Do not add page-load animation.
 
 ## Things we do not do
 

@@ -836,6 +836,48 @@ test('the Get ready page and the director and practitioner views use the shared 
   assert.ok(!/financial_connections/.test(read('app/account/appointments/page.jsx')), 'the appointments list no longer asks about connections');
 });
 
+test('the practitioner page: the free period and the price come from lib/pricing.js, not from the page', () => {
+  const page = read('app/for-practitioners/page.jsx');
+  assert.match(page, /import \{[^}]*foundingEndLabel[^}]*\} from '\.\.\/\.\.\/lib\/pricing'/);
+  assert.match(page, /MONTHLY_PRICE_LABEL/);
+  assert.ok(!/June 2027|2027-06/.test(page), 'the end date is read from lib/pricing.js so it cannot go stale in two places');
+  assert.match(page, /export const revalidate = /, 'the page is rebuilt now and then so the date line disappears when the day has passed');
+});
+
+test('the practitioner page: the example is labelled, uses the real status words, and claims no customers', () => {
+  const page = read('app/for-practitioners/page.jsx');
+  const list = (src) => (src.match(/const STATUSES = (\[[^\]]*\]);/) || [])[1];
+  assert.ok(list(page), 'the page keeps its own copy of the status words');
+  assert.equal(
+    list(page),
+    list(read('app/practitioner/appointments/page.jsx')),
+    'the example must show the same status words a practitioner really gets',
+  );
+  assert.match(page, /Example, made-up directors and figures/, 'the window says it is made up');
+  assert.match(page, /Example only, not a real practitioner/);
+  assert.match(page, /Example, made-up figures/);
+  assert.ok(!/trusted by|testimonial|users love|\bcustomers\b|rated \d/i.test(page), 'no social proof we cannot back up');
+});
+
+test('the practitioner page: styled by its own classes, and only this page asks for the dark header', () => {
+  const css = read('app/globals.css');
+  const page = read('app/for-practitioners/page.jsx');
+  const used = [...new Set([...page.matchAll(/ar-pp-[a-z0-9-]+/g)].map((m) => m[0]))].filter((c) => !c.endsWith('-'));
+  const missing = used.filter((c) => !new RegExp(`\\.${c}(?![a-z0-9-])`).test(css));
+  assert.deepEqual(missing, [], `these classes are used on the page but have no style: ${missing.join(', ')}`);
+  assert.match(css, /\.ar-header-dark/);
+  const darkUsers = sourceFiles.filter((f) => /<Header[^>]*tone="dark"/.test(read(f)));
+  assert.deepEqual(darkUsers, ['app/for-practitioners/page.jsx']);
+  assert.ok(!/\.ar-keyfacts|\.ar-cta-band|\.ar-pro-/.test(css), 'the old practitioner styles are gone');
+});
+
+test('the design notes describe the practitioner page exception', () => {
+  const notes = read('DESIGN.md');
+  assert.match(notes, /practitioner page \(the one exception\)/i);
+  assert.match(notes, /ar-pp-/);
+  assert.ok(!/\.ar-keyfacts|\.ar-cta-band/.test(notes), 'DESIGN.md no longer lists classes that were deleted');
+});
+
 // ---------------------------------------------------------------------
 // Part 2: a running copy of the site (only when SMOKE_URL is set)
 // ---------------------------------------------------------------------

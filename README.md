@@ -30,6 +30,7 @@ Open http://localhost:3000.
 | Triage questions and results | `lib/triageQuestions.js` and `app/constants.js`. Change these with care. |
 | Database setup and changes | `supabase-schema.sql` and `supabase-migrations/` |
 | What a director is asked to add before a call, and how files are judged | `lib/documents.js` (the AI side is `lib/documentAi.js`) |
+| The page that pitches AnteRoom to liquidators | `app/for-practitioners/page.jsx`. The `EXAMPLE` block at the top holds the made-up names, dates and figures in the example window. The membership line comes from `lib/pricing.js`. |
 | Release label | `lib/build.js` |
 
 ## What is real and what is not
