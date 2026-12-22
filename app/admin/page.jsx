@@ -5,6 +5,7 @@ import Header from '../components/Header';
 import PageHead from '../components/PageHead';
 import Footer from '../components/Footer';
 import AddressAutocomplete from '../components/AddressAutocomplete';
+import AutoTextarea from '../components/AutoTextarea';
 import PhotoUpload from '../components/PhotoUpload';
 import PractitionerAvatar from '../components/PractitionerAvatar';
 import { PractitionerCard } from '../components/Home';
@@ -238,7 +239,7 @@ export default function AdminPage() {
                 <input id="admin-firm" className="ar-input" value={draft.firm} onChange={(e) => set('firm', e.target.value)} style={{ marginBottom: '1rem' }} />
 
                 <label className="ar-label" htmlFor="admin-bio">Short bio</label>
-                <textarea id="admin-bio" className="ar-textarea" rows={4} value={draft.bio} onChange={(e) => set('bio', e.target.value)} />
+                <AutoTextarea id="admin-bio" rows={4} value={draft.bio} onChange={(e) => set('bio', e.target.value)} />
                 <p className="ar-admin-note" style={{ fontSize: 'var(--text-xs)', margin: '0.3rem 0 1rem' }}>
                   {draft.bio.length} of 1200 characters. Directors see the first few lines on the card.
                 </p>

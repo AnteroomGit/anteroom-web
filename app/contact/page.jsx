@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import AutoTextarea from '../components/AutoTextarea';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
 import PageHead from '../components/PageHead';
@@ -86,7 +87,7 @@ export default function Contact() {
             </>
           }
         />
-        <div className="ar-form-page">
+        <div className="ar-form-page ar-form-page-wide">
           {sent ? (
             <div className="ar-card" role="status">
               <p style={{ margin: 0 }}>Thanks, we&apos;ve got your message. {CONTACT_RESPONSE_PROMISE}</p>
@@ -105,8 +106,8 @@ export default function Contact() {
                 onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }}
               />
               <label className="ar-label" htmlFor={messageId}>Message</label>
-              <textarea
-                id={messageId} required rows={5} className="ar-textarea" value={message}
+              <AutoTextarea
+                id={messageId} required rows={6} value={message}
                 onChange={(e) => setMessage(e.target.value)} style={{ marginBottom: '1.25rem' }}
               />
               <div className="ar-hp" aria-hidden="true">

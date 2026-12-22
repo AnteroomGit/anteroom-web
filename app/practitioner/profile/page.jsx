@@ -7,6 +7,7 @@ import PageHead from '../../components/PageHead';
 import Footer from '../../components/Footer';
 import PractitionerAccountNav from '../../components/PractitionerAccountNav';
 import AddressAutocomplete from '../../components/AddressAutocomplete';
+import AutoTextarea from '../../components/AutoTextarea';
 import PhotoUpload from '../../components/PhotoUpload';
 import { supabase } from '../../../lib/supabase';
 import { refreshAccount } from '../../../lib/account';
@@ -170,7 +171,7 @@ export default function PractitionerProfile() {
                   <input className="ar-input" value={firm} onChange={(e) => setFirm(e.target.value)} style={{ marginBottom: '1rem' }} />
 
                   <label className="ar-label">Short bio</label>
-                  <textarea className="ar-textarea" rows={3} value={bio} onChange={(e) => setBio(e.target.value)} style={{ marginBottom: '1rem' }} />
+                  <AutoTextarea rows={4} value={bio} onChange={(e) => setBio(e.target.value)} style={{ marginBottom: '1rem' }} />
 
                   <label className="ar-label">Firm address</label>
                   <AddressAutocomplete

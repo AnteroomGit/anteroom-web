@@ -6,6 +6,7 @@ import { ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import Header from '../../components/Header';
 import PageHead from '../../components/PageHead';
 import Footer from '../../components/Footer';
+import AutoTextarea from '../../components/AutoTextarea';
 import PractitionerAccountNav from '../../components/PractitionerAccountNav';
 import PractitionerBriefing from '../../components/PractitionerBriefing';
 import { supabase } from '../../../lib/supabase';
@@ -243,8 +244,8 @@ export default function PractitionerAppointments() {
                         <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginBottom: '0.4rem' }}>
                           Only you can see this. Never shown to the client.
                         </p>
-                        <textarea
-                          className="ar-textarea" rows={3}
+                        <AutoTextarea
+                          rows={3}
                           value={notes[a.id] || ''}
                           onChange={(e) => setNotes((prev) => ({ ...prev, [a.id]: e.target.value }))}
                           onClick={(e) => e.stopPropagation()}

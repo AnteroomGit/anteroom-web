@@ -3,6 +3,7 @@
 import { useState, useEffect, useId, useMemo, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, ShieldCheck, Clock, Check } from 'lucide-react';
+import AutoTextarea from './AutoTextarea';
 import Footer from './Footer';
 import Header from './Header';
 import PageHead from './PageHead';
@@ -1135,7 +1136,7 @@ function PortalScreen({ practitioner, onDone, onBack }) {
       </p>
 
       <label className="ar-label" htmlFor={notesId}>Anything else worth mentioning?</label>
-      <textarea id={notesId} className="ar-textarea" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} style={{ marginBottom: '1.1rem' }} />
+      <AutoTextarea id={notesId} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} style={{ marginBottom: '1.1rem' }} />
 
       <label className="ar-checkbox-row">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ marginTop: '0.15rem' }} />

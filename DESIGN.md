@@ -134,6 +134,12 @@ The pictures inside the example windows and cards (`.ar-pp-*`) are made from
 plain markup with made-up people and figures. Every one of them is labelled
 as an example where it appears.
 
+Boxes for writing (the contact message, bios, notes) are `AutoTextarea`, never
+a bare `<textarea>`. The box is always as tall as its text, with `rows` as the
+least it shows, so nothing is hidden behind a small scrollbar and there is no
+drag handle to fiddle with. The contact form also gets a wider card
+(`.ar-form-page-wide`) because it is the one form that is mostly a message.
+
 The "Get ready for your call" page uses the `.ar-prep-*` classes: a plain
 checklist with a round tick per row (the only icon on the page, because it
 shows a state), one dashed drop area, and calm amber or clay text for a file

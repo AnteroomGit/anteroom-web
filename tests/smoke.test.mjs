@@ -936,6 +936,24 @@ test('design: every screen of the check opens on a band, and the homepage file u
   assert.match(read('app/components/PageHead.jsx'), /ar-pagehead-over-sm/);
 });
 
+test('design: boxes people write in grow with their text, so nothing hides behind a scrollbar', () => {
+  // The contact form's message box once showed four lines of a nine line
+  // message. Every box for writing goes through AutoTextarea, which fits its
+  // height to what is in it.
+  for (const file of sourceFiles.filter((f) => f.endsWith('.jsx') && f !== 'app/components/AutoTextarea.jsx')) {
+    assert.ok(!/<textarea\b/.test(read(file)), `${file} has a plain <textarea>. Use AutoTextarea so the box fits its text.`);
+  }
+  const box = read('app/components/AutoTextarea.jsx');
+  assert.match(box, /<textarea/);
+  assert.match(box, /scrollHeight/, 'it measures the text');
+  assert.match(box, /ResizeObserver/, 'it fits again when the box changes width');
+  assert.match(box, /document\.fonts/, 'and when the fonts arrive');
+  assert.match(read('app/globals.css'), /\.ar-textarea-auto \{/, 'it is styled');
+  assert.match(read('app/contact/page.jsx'), /<AutoTextarea[\s\S]*?rows=\{6\}/, 'the contact message box starts tall');
+  assert.match(read('app/contact/page.jsx'), /ar-form-page ar-form-page-wide/, 'and the contact card has room for it');
+  assert.match(read('app/globals.css'), /\.ar-form-page\.ar-form-page-wide \{ max-width: 640px; \}/);
+});
+
 test('design: the practitioner page has a For directors button in the header, shown on phones too', () => {
   const header = read('app/components/Header.jsx');
   const page = read('app/for-practitioners/page.jsx');

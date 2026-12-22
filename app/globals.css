@@ -534,6 +534,9 @@ html.ar-session-pending .ar-home-landing { visibility: hidden; }
   font-size: var(--text-base); color: var(--ink); background: var(--paper-raised);
 }
 .ar-input:focus, .ar-select:focus, .ar-textarea:focus { border-color: var(--brand); }
+/* A text box that grows with its text (AutoTextarea), so nothing hides behind a small scrollbar.
+   It never scrolls or gets dragged, because it is always as tall as what is in it. */
+.ar-textarea-auto { overflow: hidden; resize: none; line-height: 1.5; }
 .ar-label { font-size: var(--text-sm); font-weight: 600; color: var(--ink); margin-bottom: 0.3rem; display: block; }
 
 .ar-checkbox-row {
@@ -626,6 +629,8 @@ html.ar-session-pending .ar-home-landing { visibility: hidden; }
 .ar-form-page { max-width: 460px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); width: 100%; }
 .ar-pagehead-over + .ar-form-page, .ar-pagehead-over + .ar-section { padding-top: 0; }
 .ar-form-page.ar-quiz-step { max-width: 540px; }
+/* The contact form has a message to write, so it gets more room than a login does. */
+.ar-form-page.ar-form-page-wide { max-width: 640px; }
 
 .ar-founder { display: flex; gap: var(--space-4); align-items: center; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--line); }
 .ar-founder-photo { width: 5rem; height: 5rem; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
