@@ -859,23 +859,114 @@ test('the practitioner page: the example is labelled, uses the real status words
   assert.ok(!/trusted by|testimonial|users love|\bcustomers\b|rated \d/i.test(page), 'no social proof we cannot back up');
 });
 
-test('the practitioner page: styled by its own classes, and only this page asks for the dark header', () => {
+// The pages a practitioner works in or reads about. They open on a dark band and
+// ask for the dark header. Every other page opens on the light band.
+const DARK_PAGES = [
+  'app/admin/page.jsx',
+  'app/for-practitioners/page.jsx',
+  'app/practitioner/appointments/page.jsx',
+  'app/practitioner/availability/page.jsx',
+  'app/practitioner/dashboard/page.jsx',
+  'app/practitioner/profile/page.jsx',
+  'app/practitioner/security/page.jsx',
+];
+const pageLevelFiles = sourceFiles.filter((f) => f.endsWith('.jsx') && !f.startsWith('app/components/'));
+
+test('design: every class a page uses has a style, and the old homepage styles are gone', () => {
   const css = read('app/globals.css');
-  const page = read('app/for-practitioners/page.jsx');
-  const used = [...new Set([...page.matchAll(/ar-pp-[a-z0-9-]+/g)].map((m) => m[0]))].filter((c) => !c.endsWith('-'));
-  const missing = used.filter((c) => !new RegExp(`\\.${c}(?![a-z0-9-])`).test(css));
-  assert.deepEqual(missing, [], `these classes are used on the page but have no style: ${missing.join(', ')}`);
-  assert.match(css, /\.ar-header-dark/);
-  const darkUsers = sourceFiles.filter((f) => /<Header[^>]*tone="dark"/.test(read(f)));
-  assert.deepEqual(darkUsers, ['app/for-practitioners/page.jsx']);
+  const defined = new Set([...css.matchAll(/\.(ar-[a-z0-9-]+)/g)].map((m) => m[1]));
+  // Wrapper classes that have no style on purpose (they only group things).
+  const hooks = new Set(['ar-root', 'ar-avail', 'ar-pw-field']);
+  const missing = [];
+  for (const file of sourceFiles.filter((f) => f.endsWith('.jsx'))) {
+    const source = read(file);
+    for (const m of source.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\})/g)) {
+      // Template strings can hold ${...}. Drop those parts and look at the plain words.
+      const text = (m[1] || m[2] || '').replace(/\$\{[^}]*\}/g, ' ');
+      for (const word of text.split(/\s+/)) {
+        if (/^ar-[a-z0-9-]+$/.test(word) && !defined.has(word) && !hooks.has(word)) missing.push(`${file}: ${word}`);
+      }
+    }
+  }
+  assert.deepEqual([...new Set(missing)], [], 'these classes are used on a page but have no style');
   assert.ok(!/\.ar-keyfacts|\.ar-cta-band|\.ar-pro-/.test(css), 'the old practitioner styles are gone');
+  assert.ok(!/\.ar-hero-cta|\.ar-hero-headline|\.ar-hero-grid|\.ar-hero-inner|\.ar-band\b|\.ar-practitioner-banner|\.ar-homepage-result-preview|\.ar-home-band|\.ar-situations-title/.test(css), 'the old homepage styles are gone');
 });
 
-test('the design notes describe the practitioner page exception', () => {
+test('design: every page opens on a band that matches its header', () => {
+  const withHeader = pageLevelFiles.filter((f) => /<Header[\s>]/.test(read(f)));
+  assert.ok(withHeader.length >= 25, 'the page scan found the pages');
+  for (const file of withHeader) {
+    assert.match(read(file), /<Header[^>]*tone=/, `${file} must say which tone its header is`);
+  }
+  const dark = withHeader.filter((f) => /<Header[^>]*tone="dark"/.test(read(f)));
+  assert.deepEqual(dark, DARK_PAGES, 'only the practitioner pages and admin are dark');
+  for (const file of dark) {
+    const source = read(file);
+    assert.ok(/<PageHead[^>]*tone="dark"|ar-tone-dark/.test(source) || /<PageHead[\s\S]{0,200}?tone="dark"/.test(source), `${file} has a dark header, so its band must be dark too`);
+  }
+  for (const file of withHeader.filter((f) => !DARK_PAGES.includes(f))) {
+    assert.ok(!/<PageHead[\s\S]{0,200}?tone="dark"/.test(read(file)), `${file} has a light header, so its band must be light too`);
+  }
+  // Every page file is built from the kit: a PageHead, a hero, or a layout that has one.
+  const pages = sourceFiles.filter((f) => /^app\/(?:.+\/)?page\.jsx$/.test(f));
+  for (const file of pages) {
+    const source = read(file);
+    assert.ok(/PageHead|GuideLayout|ar-hero|<Home\b/.test(source), `${file} does not open on a band`);
+  }
+  assert.match(read('app/components/GuideLayout.jsx'), /<PageHead/);
+  assert.match(read('app/components/Home.jsx'), /className="ar-hero ar-tone-light"/);
+});
+
+test('design: every screen of the check opens on a band, and the homepage file uses the light header throughout', () => {
+  const home = read('app/components/Home.jsx');
+  const screens = ['ReasonSelectScreen', 'TriageScreen', 'ContextScreen', 'ResultsScreen', 'BookingScreen', 'PortalScreen', 'ConfirmedScreen'];
+  for (const name of screens) {
+    const start = home.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, `${name} is in Home.jsx`);
+    const next = home.slice(start + 10).search(/\n(?:export default )?function /);
+    const body = home.slice(start, next < 0 ? undefined : start + 10 + next);
+    assert.match(body, /<main>/, `${name} is wrapped in <main>`);
+    assert.match(body, /<PageHead/, `${name} opens on a page head`);
+  }
+  assert.match(home, /<Header tone="light" confirmBeforeHome/, 'every screen of the check has the light header');
+  assert.ok(!/className="ar-section ar-quiz-step"/.test(home), 'the old narrow question column is gone');
+  const css = read('app/globals.css');
+  assert.match(css, /\.ar-pagehead-over-sm/, 'the smaller overlap used by the result card is styled');
+  assert.match(read('app/components/PageHead.jsx'), /ar-pagehead-over-sm/);
+});
+
+test('design: the practitioner page has a For directors button in the header, shown on phones too', () => {
+  const header = read('app/components/Header.jsx');
+  const page = read('app/for-practitioners/page.jsx');
+  assert.match(page, /<Header[^>]*directorsLink/);
+  const switchLinks = [...header.matchAll(/<Link className="([^"]*)" href="\/">For directors<\/Link>/g)].map((m) => m[1]);
+  assert.ok(switchLinks.length >= 2, 'the button is there for a signed out visitor and for a signed in director');
+  for (const cls of switchLinks) {
+    assert.ok(/ar-nav-switch/.test(cls) && !/ar-nav-secondary/.test(cls), 'the button must not be one of the links that hide on phones');
+  }
+  const css = read('app/globals.css');
+  assert.match(css, /\.ar-nav-secondary \{ display: none; \}/, 'the other menu links do hide on phones');
+  assert.ok(!/\.ar-nav-switch[^{]*\{[^}]*display: none/.test(css), 'the For directors button is never hidden');
+  assert.match(header, /account\.type === 'client' && directorsLink/, 'a practitioner who is signed in is not shown it');
+});
+
+test('design: the homepage hides while a signed in visitor is checked, and the light homepage keeps its example labelled', () => {
+  const css = read('app/globals.css');
+  assert.match(css, /html\.ar-session-pending \.ar-home-landing \{ visibility: hidden; \}/);
+  const home = read('app/components/Home.jsx');
+  assert.match(home, /<main className="ar-home-landing">/);
+  assert.match(home, /This is an example, not a real result/);
+  assert.match(home, /Example only, not a real practitioner/);
+  assert.ok(!/trusted by|testimonial|users love|\bcustomers\b/i.test(home), 'no social proof we cannot back up');
+});
+
+test('the design notes describe the two tones and the page kit', () => {
   const notes = read('DESIGN.md');
-  assert.match(notes, /practitioner page \(the one exception\)/i);
-  assert.match(notes, /ar-pp-/);
-  assert.ok(!/\.ar-keyfacts|\.ar-cta-band/.test(notes), 'DESIGN.md no longer lists classes that were deleted');
+  assert.match(notes, /## Two tones/);
+  assert.match(notes, /For directors/);
+  assert.match(notes, /PageHead/);
+  assert.ok(!/\.ar-keyfacts|\.ar-cta-band|one exception/i.test(notes), 'DESIGN.md no longer describes the old one page exception');
 });
 
 // ---------------------------------------------------------------------

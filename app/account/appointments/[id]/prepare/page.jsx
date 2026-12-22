@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Check } from 'lucide-react';
 import Header from '../../../../components/Header';
+import PageHead from '../../../../components/PageHead';
 import Footer from '../../../../components/Footer';
 import AccountNav from '../../../../components/AccountNav';
 import { supabase } from '../../../../../lib/supabase';
@@ -292,11 +293,14 @@ export default function Prepare() {
   if (loading) {
     return (
       <div className="ar-root">
-        <Header />
-        <div className="ar-account-layout">
-          <AccountNav active="appointments" />
-          <p style={{ color: 'var(--ink-soft)' }}>Loading...</p>
-        </div>
+        <Header tone="light" />
+        <main>
+          <PageHead eyebrow={<a href="/account/appointments">Appointments</a>} title="Get ready for your call" />
+          <div className="ar-account-layout">
+            <AccountNav active="appointments" />
+            <p style={{ color: 'var(--ink-soft)' }}>Loading...</p>
+          </div>
+        </main>
         <Footer />
       </div>
     );
@@ -305,16 +309,19 @@ export default function Prepare() {
   if (!appointment) {
     return (
       <div className="ar-root">
-        <Header />
-        <div className="ar-account-layout">
-          <AccountNav active="appointments" />
-          <div className="ar-card">
-            <p style={{ margin: 0 }}>We could not find that appointment.</p>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', margin: '0.3rem 0 0' }}>
-              <a href="/account/appointments" style={{ color: 'var(--brand)' }}>Back to your appointments</a>
-            </p>
+        <Header tone="light" />
+        <main>
+          <PageHead eyebrow={<a href="/account/appointments">Appointments</a>} title="Get ready for your call" />
+          <div className="ar-account-layout">
+            <AccountNav active="appointments" />
+            <div className="ar-card">
+              <p style={{ margin: 0 }}>We could not find that appointment.</p>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', margin: '0.3rem 0 0' }}>
+                <a href="/account/appointments" style={{ color: 'var(--brand)' }}>Back to your appointments</a>
+              </p>
+            </div>
           </div>
-        </div>
+        </main>
         <Footer />
       </div>
     );
@@ -329,141 +336,144 @@ export default function Prepare() {
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-account-layout">
-        <AccountNav active="appointments" />
-        <div style={{ maxWidth: 760 }}>
-          <p style={{ margin: '0 0 0.4rem', fontSize: 'var(--text-sm)' }}>
-            <a href="/account/appointments" style={{ color: 'var(--brand)' }}>Appointments</a>
-          </p>
-          <h2 className="ar-h2" style={{ marginTop: 0 }}>Get ready for your call</h2>
-          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: '-0.5rem', marginBottom: '1.25rem' }}>
-            With {who}{appointment.practitioners && appointment.practitioners.firm ? `, ${appointment.practitioners.firm}` : ''}
-            {whenText(appointment) ? `. ${whenText(appointment)}.` : '.'}
-          </p>
-
-          <div className="ar-callout">
-            <p>
-              Add your latest reports and we will write {who} a short briefing, so the call starts with your numbers
-              instead of twenty minutes of questions.
-            </p>
-          </div>
-          <ul className="ar-prep-points">
-            <li>Free, and optional. Skip anything you do not have.</li>
-            <li>It goes to {who} only, not to any other practitioner. You can remove a file whenever you like.</li>
-            <li>An AI service reads each file to pick out the figures. We keep a short summary of them, not the file itself.</li>
-          </ul>
-
-          <input
-            ref={inputRef} type="file" multiple hidden
-            accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,application/pdf,image/png,image/jpeg,image/webp,text/csv"
-            onChange={onPicked}
-          />
-          <div
-            className={`ar-prep-drop${dragOver ? ' over' : ''}`}
-            onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={onDrop}
-          >
-            <div style={{ fontWeight: 600 }}>Drop your files here</div>
-            <button type="button" className="ar-btn-primary" style={{ width: 'auto' }} onClick={() => openPicker(null)} disabled={busy}>
-              {busy ? 'Reading your files...' : 'Choose files'}
-            </button>
-            <div className="ar-prep-small">
-              PDF, screenshot (PNG or JPG) or CSV, up to {formatBytes(MAX_FILE_BYTES)} each. Using Excel? Save the report as a PDF or CSV first.
+      <Header tone="light" />
+      <main>
+        <PageHead
+          eyebrow={<a href="/account/appointments">Appointments</a>}
+          title="Get ready for your call"
+          lead={
+            <>
+              With {who}{appointment.practitioners && appointment.practitioners.firm ? `, ${appointment.practitioners.firm}` : ''}
+              {whenText(appointment) ? `. ${whenText(appointment)}.` : '.'}
+            </>
+          }
+        />
+        <div className="ar-account-layout">
+          <AccountNav active="appointments" />
+          <div style={{ maxWidth: 760 }}>
+            <div className="ar-callout">
+              <p>
+                Add your latest reports and we will write {who} a short briefing, so the call starts with your numbers
+                instead of twenty minutes of questions.
+              </p>
             </div>
-          </div>
+            <ul className="ar-prep-points">
+              <li>Free, and optional. Skip anything you do not have.</li>
+              <li>It goes to {who} only, not to any other practitioner. You can remove a file whenever you like.</li>
+              <li>An AI service reads each file to pick out the figures. We keep a short summary of them, not the file itself.</li>
+            </ul>
 
-          <div aria-live="polite">
-            {entries.length > 0 && (
-              <ul className="ar-prep-results">
-                {entries.map((e) => (
-                  <li key={e.id} className={`ar-prep-result ${e.state}`}>
-                    <span className="ar-prep-result-name">{e.name}</span>
-                    <span>{e.text}{e.state === 'reading' ? '...' : ''}</span>
-                  </li>
+            <input
+              ref={inputRef} type="file" multiple hidden
+              accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,application/pdf,image/png,image/jpeg,image/webp,text/csv"
+              onChange={onPicked}
+            />
+            <div
+              className={`ar-prep-drop${dragOver ? ' over' : ''}`}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={onDrop}
+            >
+              <div style={{ fontWeight: 600 }}>Drop your files here</div>
+              <button type="button" className="ar-btn-primary" style={{ width: 'auto' }} onClick={() => openPicker(null)} disabled={busy}>
+                {busy ? 'Reading your files...' : 'Choose files'}
+              </button>
+              <div className="ar-prep-small">
+                PDF, screenshot (PNG or JPG) or CSV, up to {formatBytes(MAX_FILE_BYTES)} each. Using Excel? Save the report as a PDF or CSV first.
+              </div>
+            </div>
+
+            <div aria-live="polite">
+              {entries.length > 0 && (
+                <ul className="ar-prep-results">
+                  {entries.map((e) => (
+                    <li key={e.id} className={`ar-prep-result ${e.state}`}>
+                      <span className="ar-prep-result-name">{e.name}</span>
+                      <span>{e.text}{e.state === 'reading' ? '...' : ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {message && <p className="ar-error-text" role="alert" style={{ marginTop: '0.75rem' }}>{message}</p>}
+            </div>
+
+            <div style={{ marginTop: '1.75rem' }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
+                <h3 className="ar-h3" style={{ margin: 0 }}>What your practitioner will want</h3>
+                <span className="ar-prep-small">{state.requiredDone} of {state.requiredTotal} added</span>
+              </div>
+              <ul className="ar-prep-list">
+                {musts.map((item) => (
+                  <Row key={item.key} item={item} busy={busy} removingId={removingId} onAdd={openPicker} onRemove={removeDoc} />
                 ))}
               </ul>
-            )}
-            {message && <p className="ar-error-text" role="alert" style={{ marginTop: '0.75rem' }}>{message}</p>}
-          </div>
-
-          <div style={{ marginTop: '1.75rem' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-              <h3 className="ar-h3" style={{ margin: 0 }}>What your practitioner will want</h3>
-              <span className="ar-prep-small">{state.requiredDone} of {state.requiredTotal} added</span>
             </div>
-            <ul className="ar-prep-list">
-              {musts.map((item) => (
-                <Row key={item.key} item={item} busy={busy} removingId={removingId} onAdd={openPicker} onRemove={removeDoc} />
-              ))}
-            </ul>
-          </div>
 
-          <div style={{ marginTop: '1.5rem' }}>
-            <h3 className="ar-h3" style={{ margin: 0 }}>If you have them</h3>
-            <ul className="ar-prep-list">
-              {extras.map((item) => (
-                <Row key={item.key} item={item} busy={busy} removingId={removingId} onAdd={openPicker} onRemove={removeDoc} />
-              ))}
-            </ul>
-          </div>
+            <div style={{ marginTop: '1.5rem' }}>
+              <h3 className="ar-h3" style={{ margin: 0 }}>If you have them</h3>
+              <ul className="ar-prep-list">
+                {extras.map((item) => (
+                  <Row key={item.key} item={item} busy={busy} removingId={removingId} onAdd={openPicker} onRemove={removeDoc} />
+                ))}
+              </ul>
+            </div>
 
-          {state.attention.length > 0 && (
-            <div className="ar-card" style={{ marginTop: '1.5rem', borderColor: 'var(--clay)' }}>
-              <div style={{ fontWeight: 600 }}>Files we could not use</div>
-              {state.attention.map((d) => (
-                <div key={d.id} className="ar-prep-file" style={{ marginTop: '0.4rem' }}>
-                  <div className="ar-prep-file-line">
-                    <span><strong>{d.file_name || 'File'}</strong>: {d.note}</span>
-                    <button
-                      type="button" className="ar-prep-remove"
-                      onClick={() => removeDoc(d.id)} disabled={removingId === d.id}
-                      aria-label={`Remove ${d.file_name || 'this file'}`}
-                    >
-                      {removingId === d.id ? 'Removing' : 'Remove'}
-                    </button>
+            {state.attention.length > 0 && (
+              <div className="ar-card" style={{ marginTop: '1.5rem', borderColor: 'var(--clay)' }}>
+                <div style={{ fontWeight: 600 }}>Files we could not use</div>
+                {state.attention.map((d) => (
+                  <div key={d.id} className="ar-prep-file" style={{ marginTop: '0.4rem' }}>
+                    <div className="ar-prep-file-line">
+                      <span><strong>{d.file_name || 'File'}</strong>: {d.note}</span>
+                      <button
+                        type="button" className="ar-prep-remove"
+                        onClick={() => removeDoc(d.id)} disabled={removingId === d.id}
+                        aria-label={`Remove ${d.file_name || 'this file'}`}
+                      >
+                        {removingId === d.id ? 'Removing' : 'Remove'}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
 
-          <div style={{ marginTop: '1.75rem' }} aria-live="polite">
-            {briefing === 'building' && (
-              <div className="ar-callout"><p>Writing {who}&apos;s briefing...</p></div>
-            )}
-            {briefing === 'ready' && !stale && (
-              <div className="ar-callout" style={{ borderLeftColor: 'var(--sage)', background: 'var(--sage-tint)' }}>
-                <p>
-                  <strong>{state.complete ? 'All set.' : 'Done.'}</strong> {who} will have a briefing ready for your call.
-                  You can keep adding files and we will update it.
+            <div style={{ marginTop: '1.75rem' }} aria-live="polite">
+              {briefing === 'building' && (
+                <div className="ar-callout"><p>Writing {who}&apos;s briefing...</p></div>
+              )}
+              {briefing === 'ready' && !stale && (
+                <div className="ar-callout" style={{ borderLeftColor: 'var(--sage)', background: 'var(--sage-tint)' }}>
+                  <p>
+                    <strong>{state.complete ? 'All set.' : 'Done.'}</strong> {who} will have a briefing ready for your call.
+                    You can keep adding files and we will update it.
+                  </p>
+                </div>
+              )}
+              {briefing === 'failed' && state.usable.length > 0 && (
+                <div>
+                  <button type="button" className="ar-btn-primary" style={{ width: 'auto' }} onClick={buildBriefing}>Try writing the briefing again</button>
+                </div>
+              )}
+              {canWriteNow && briefing !== 'failed' && (
+                <div>
+                  <button type="button" className="ar-btn-primary" style={{ width: 'auto' }} onClick={buildBriefing}>
+                    {briefing === 'ready' ? 'Update the briefing with my new files' : 'That is everything I can find'}
+                  </button>
+                  <p className="ar-prep-small" style={{ marginTop: '0.5rem' }}>
+                    We will write {who} a briefing from what you have added so far. You can add more later.
+                  </p>
+                </div>
+              )}
+              {state.usable.length === 0 && docs.length === 0 && briefing === 'idle' && (
+                <p className="ar-prep-small">
+                  Nothing added yet. Even one report helps, and you can add the rest later.
                 </p>
-              </div>
-            )}
-            {briefing === 'failed' && state.usable.length > 0 && (
-              <div>
-                <button type="button" className="ar-btn-primary" style={{ width: 'auto' }} onClick={buildBriefing}>Try writing the briefing again</button>
-              </div>
-            )}
-            {canWriteNow && briefing !== 'failed' && (
-              <div>
-                <button type="button" className="ar-btn-primary" style={{ width: 'auto' }} onClick={buildBriefing}>
-                  {briefing === 'ready' ? 'Update the briefing with my new files' : 'That is everything I can find'}
-                </button>
-                <p className="ar-prep-small" style={{ marginTop: '0.5rem' }}>
-                  We will write {who} a briefing from what you have added so far. You can add more later.
-                </p>
-              </div>
-            )}
-            {state.usable.length === 0 && docs.length === 0 && briefing === 'idle' && (
-              <p className="ar-prep-small">
-                Nothing added yet. Even one report helps, and you can add the rest later.
-              </p>
-            )}
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

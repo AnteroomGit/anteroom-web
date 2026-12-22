@@ -41,7 +41,7 @@ export default function PractitionerMap({ practitioners, onBook }) {
                 <button
                   onClick={() => onBook(p)}
                   style={{
-                    background: '#0E4A4D', color: '#fff', border: 'none', borderRadius: 6,
+                    background: '#0E4A4D', color: '#fff', border: 'none', borderRadius: 999,
                     padding: '0.4rem 0.7rem', fontSize: 'var(--text-xs)', cursor: 'pointer', width: '100%',
                   }}
                 >

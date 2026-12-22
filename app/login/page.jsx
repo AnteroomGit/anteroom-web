@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
+import PageHead from '../components/PageHead';
 import PasswordField from '../components/PasswordField';
 import { GoogleIcon, AppleIcon } from '../components/OAuthIcons';
 import { supabase } from '../../lib/supabase';
@@ -89,88 +90,89 @@ export default function Login() {
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-form-page">
-        <h1 className="ar-h1" style={{ marginBottom: '1.5rem' }}>{showReset ? 'Reset your password' : 'Log in'}</h1>
-
-        <div className="ar-auth-card">
-          {!showReset && (
-            <>
-              <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('google')} style={{ marginBottom: APPLE_ENABLED ? '0.6rem' : 0 }}>
-                <GoogleIcon /> Continue with Google
-              </button>
-              {APPLE_ENABLED && (
-                <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('apple')}>
-                  <AppleIcon /> Continue with Apple
+      <Header tone="light" />
+      <main>
+        <PageHead align="center" overlap title={showReset ? 'Reset your password' : 'Log in'} />
+        <div className="ar-form-page">
+          <div className="ar-auth-card">
+            {!showReset && (
+              <>
+                <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('google')} style={{ marginBottom: APPLE_ENABLED ? '0.6rem' : 0 }}>
+                  <GoogleIcon /> Continue with Google
                 </button>
-              )}
+                {APPLE_ENABLED && (
+                  <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('apple')}>
+                    <AppleIcon /> Continue with Apple
+                  </button>
+                )}
 
-              <div className="ar-oauth-divider">or</div>
-            </>
-          )}
+                <div className="ar-oauth-divider">or</div>
+              </>
+            )}
 
-          {showReset ? (
-            resetSent ? (
-              <div role="status">
-                <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6 }}>
-                  If an account exists for <strong>{email}</strong>, a reset link is on its way.
-                  It can take a minute, and it&apos;s worth checking your junk folder.
-                </p>
-                <button type="button" className="ar-btn-ghost" style={{ width: '100%' }} onClick={() => { setShowReset(false); setResetSent(false); setError(null); }}>
-                  Back to log in
-                </button>
-              </div>
+            {showReset ? (
+              resetSent ? (
+                <div role="status">
+                  <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6 }}>
+                    If an account exists for <strong>{email}</strong>, a reset link is on its way.
+                    It can take a minute, and it&apos;s worth checking your junk folder.
+                  </p>
+                  <button type="button" className="ar-btn-ghost" style={{ width: '100%' }} onClick={() => { setShowReset(false); setResetSent(false); setError(null); }}>
+                    Back to log in
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleReset}>
+                  <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6, margin: '0 0 1rem' }}>
+                    Enter your email and we&apos;ll send you a link to choose a new password.
+                  </p>
+                  <label className="ar-label" htmlFor={resetEmailId}>Email</label>
+                  <input id={resetEmailId} required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
+                  {error && <p role="alert" className="ar-error-text">{error}</p>}
+                  <button type="submit" className="ar-btn-primary" style={{ width: '100%', marginBottom: '0.75rem' }} disabled={resetLoading}>
+                    {resetLoading ? 'Sending...' : 'Send reset link'}
+                  </button>
+                  <button type="button" className="ar-btn-ghost" style={{ width: '100%' }} onClick={() => { setShowReset(false); setError(null); }}>
+                    Back to log in
+                  </button>
+                </form>
+              )
             ) : (
-              <form onSubmit={handleReset}>
-                <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6, margin: '0 0 1rem' }}>
-                  Enter your email and we&apos;ll send you a link to choose a new password.
-                </p>
-                <label className="ar-label" htmlFor={resetEmailId}>Email</label>
-                <input id={resetEmailId} required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
+              <form onSubmit={handleSubmit}>
+                <label className="ar-label" htmlFor={emailId}>Email</label>
+                <input id={emailId} required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
+
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <PasswordField
+                    label="Password"
+                    value={password}
+                    onChange={setPassword}
+                    autoComplete="current-password"
+                    labelExtra={
+                      <button type="button" className="ar-link-btn" onClick={() => { setShowReset(true); setError(null); }}>
+                        Forgot password?
+                      </button>
+                    }
+                  />
+                </div>
+
                 {error && <p role="alert" className="ar-error-text">{error}</p>}
-                <button type="submit" className="ar-btn-primary" style={{ width: '100%', marginBottom: '0.75rem' }} disabled={resetLoading}>
-                  {resetLoading ? 'Sending...' : 'Send reset link'}
-                </button>
-                <button type="button" className="ar-btn-ghost" style={{ width: '100%' }} onClick={() => { setShowReset(false); setError(null); }}>
-                  Back to log in
+
+                <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={loading}>
+                  {loading ? 'Logging in...' : 'Log in'}
                 </button>
               </form>
-            )
-          ) : (
-            <form onSubmit={handleSubmit}>
-              <label className="ar-label" htmlFor={emailId}>Email</label>
-              <input id={emailId} required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
+            )}
+          </div>
 
-              <div style={{ marginBottom: '1.25rem' }}>
-                <PasswordField
-                  label="Password"
-                  value={password}
-                  onChange={setPassword}
-                  autoComplete="current-password"
-                  labelExtra={
-                    <button type="button" onClick={() => { setShowReset(true); setError(null); }} style={{ background: 'none', border: 'none', color: 'var(--brand)', fontSize: 'var(--text-xs)', cursor: 'pointer', padding: 0 }}>
-                      Forgot password?
-                    </button>
-                  }
-                />
-              </div>
-
-              {error && <p role="alert" className="ar-error-text">{error}</p>}
-
-              <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={loading}>
-                {loading ? 'Logging in...' : 'Log in'}
-              </button>
-            </form>
-          )}
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '1.5rem' }}>
+            Don&apos;t have an account? <a href="/signup/client" style={{ color: 'var(--brand)' }}>Sign up</a>
+          </p>
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '0.5rem' }}>
+            A registered liquidator? <a href="/for-practitioners" style={{ color: 'var(--brand)' }}>See how AnteRoom works for practitioners</a>
+          </p>
         </div>
-
-        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '1.5rem' }}>
-          Don&apos;t have an account? <a href="/signup/client" style={{ color: 'var(--brand)' }}>Sign up</a>
-        </p>
-        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '0.5rem' }}>
-          A registered liquidator? <a href="/for-practitioners" style={{ color: 'var(--brand)' }}>See how AnteRoom works for practitioners</a>
-        </p>
-      </div>
+      </main>
       <Footer />
     </div>
   );

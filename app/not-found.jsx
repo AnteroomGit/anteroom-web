@@ -1,17 +1,17 @@
 import Header from './components/Header';
+import PageHead from './components/PageHead';
 import Footer from './components/Footer';
 
 export default function NotFound() {
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-404">
-        <h1 className="ar-h1">Page not found</h1>
-        <p style={{ fontSize: 'var(--text-base)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-          That page doesn&apos;t exist. It may have moved.
-        </p>
-        <a href="/" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none' }}>Back to AnteRoom</a>
-      </div>
+      <Header tone="light" />
+      <main>
+        <PageHead align="center" title="Page not found" lead="That page doesn't exist. It may have moved." />
+        <div className="ar-404">
+          <a href="/" className="ar-btn-primary ar-btn-lg">Back to AnteRoom</a>
+        </div>
+      </main>
       <Footer />
     </div>
   );

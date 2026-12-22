@@ -1,5 +1,6 @@
 import Header from './Header';
 import Footer from './Footer';
+import PageHead from './PageHead';
 import { GUIDES, GUIDES_CHECKED } from '../../lib/guides';
 import { SITE_NAME, SITE_URL } from '../../lib/site';
 
@@ -27,50 +28,51 @@ export default function GuideLayout({ slug, title, description, lead, sources, c
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-guide-layout">
-        <article className="ar-guide">
-          <p className="ar-guide-crumb"><a href="/guides">Guides</a></p>
-          <h1>{title}</h1>
-          <p className="ar-guide-lead">{lead}</p>
-          <p className="ar-guide-meta">
-            Last checked {GUIDES_CHECKED.label}. General information only, not legal or financial advice.
-          </p>
+      <Header tone="light" />
+      <main>
+        <PageHead
+          eyebrow={<a href="/guides">Guides</a>}
+          title={title}
+          lead={lead}
+          meta={`Last checked ${GUIDES_CHECKED.label}. General information only, not legal or financial advice.`}
+        />
+        <div className="ar-guide-layout">
+          <article className="ar-guide">
+            {children}
 
-          {children}
+            <section className="ar-sources" aria-labelledby="ar-sources-heading">
+              <h2 id="ar-sources-heading">Sources</h2>
+              <ul>
+                {sources.map((s) => (
+                  <li key={s.href}>
+                    <a href={s.href} rel="noopener noreferrer" target="_blank">{s.label}</a>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                Laws, ATO practice and ASIC guidance change. This guide is a starting point. For advice
+                about your own company, talk to a registered liquidator, an accountant or a lawyer.
+              </p>
+            </section>
+          </article>
 
-          <section className="ar-sources" aria-labelledby="ar-sources-heading">
-            <h2 id="ar-sources-heading">Sources</h2>
-            <ul>
-              {sources.map((s) => (
-                <li key={s.href}>
-                  <a href={s.href} rel="noopener noreferrer" target="_blank">{s.label}</a>
-                </li>
-              ))}
-            </ul>
-            <p>
-              Laws, ATO practice and ASIC guidance change. This guide is a starting point. For advice
-              about your own company, talk to a registered liquidator, an accountant or a lawyer.
-            </p>
-          </section>
-        </article>
-
-        <aside className="ar-guide-aside" aria-label="Related">
-          <div className="ar-aside-box">
-            <h2>Not sure where you stand?</h2>
-            <p>Answer a few short questions. It is free, takes about two minutes and needs no account.</p>
-            <a href="/" className="ar-btn-primary">Start the free check</a>
-          </div>
-          <div className="ar-aside-box">
-            <h2>More guides</h2>
-            <ul>
-              {others.map((g) => (
-                <li key={g.slug}><a href={`/guides/${g.slug}`}>{g.title}</a></li>
-              ))}
-            </ul>
-          </div>
-        </aside>
-      </div>
+          <aside className="ar-guide-aside" aria-label="Related">
+            <div className="ar-aside-box">
+              <h2>Not sure where you stand?</h2>
+              <p>Answer a few short questions. It is free, takes about two minutes and needs no account.</p>
+              <a href="/" className="ar-btn-primary">Start the free check</a>
+            </div>
+            <div className="ar-aside-box">
+              <h2>More guides</h2>
+              <ul>
+                {others.map((g) => (
+                  <li key={g.slug}><a href={`/guides/${g.slug}`}>{g.title}</a></li>
+                ))}
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </main>
       <Footer />
       <script
         type="application/ld+json"

@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 import Footer from '../components/Footer';
 import Header from '../components/Header';
+import PageHead from '../components/PageHead';
 import BotCheck from '../components/BotCheck';
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_RESPONSE_PROMISE } from '../../lib/site';
 
@@ -71,51 +72,60 @@ export default function Contact() {
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-form-page">
-        <h1 className="ar-h1" style={{ marginBottom: '0.4rem' }}>Get in touch</h1>
-        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '0.5rem' }}>
-          Director, practitioner, or press: send a short message and we&apos;ll get back to you.{' '}
-          {CONTACT_RESPONSE_PROMISE}
-          {CONTACT_PHONE ? <> Prefer to talk? Call {CONTACT_PHONE}.</> : null}
-        </p>
-        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-          AnteRoom isn&apos;t an emergency service. If a notice deadline is close, speak to a
-          registered liquidator or your accountant now rather than waiting for a reply.
-        </p>
-
-        {sent ? (
-          <div className="ar-card" role="status">
-            <p style={{ margin: 0 }}>Thanks, we&apos;ve got your message. {CONTACT_RESPONSE_PROMISE}</p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <label className="ar-label" htmlFor={emailId}>Email</label>
-            <input
-              id={emailId} required type="email" autoComplete="email" className="ar-input" value={email}
-              onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }}
-            />
-            <label className="ar-label" htmlFor={messageId}>Message</label>
-            <textarea
-              id={messageId} required rows={5} className="ar-textarea" value={message}
-              onChange={(e) => setMessage(e.target.value)} style={{ marginBottom: '1.25rem' }}
-            />
-            <div className="ar-hp" aria-hidden="true">
-              <label>
-                Leave this field empty
-                <input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
-              </label>
+      <Header tone="light" />
+      <main>
+        <PageHead
+          align="center"
+          overlap
+          title="Get in touch"
+          lead={
+            <>
+              Director, practitioner, or press: send a short message and we&apos;ll get back to you.{' '}
+              {CONTACT_RESPONSE_PROMISE}
+              {CONTACT_PHONE ? <> Prefer to talk? Call {CONTACT_PHONE}.</> : null}
+            </>
+          }
+        />
+        <div className="ar-form-page">
+          {sent ? (
+            <div className="ar-card" role="status">
+              <p style={{ margin: 0 }}>Thanks, we&apos;ve got your message. {CONTACT_RESPONSE_PROMISE}</p>
             </div>
-            {botRequired && <BotCheck key={botKey} checked={!!botToken} onChange={setBotToken} />}
-            {error && (
-              <p role="alert" className="ar-error-text">{error}</p>
-            )}
-            <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={sending || (botRequired && !botToken)}>
-              {sending ? 'Sending...' : 'Send'}
-            </button>
-          </form>
-        )}
-      </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="ar-auth-card">
+              <div className="ar-callout">
+                <p style={{ fontSize: 'var(--text-sm)' }}>
+                  AnteRoom isn&apos;t an emergency service. If a notice deadline is close, speak to a
+                  registered liquidator or your accountant now rather than waiting for a reply.
+                </p>
+              </div>
+              <label className="ar-label" htmlFor={emailId}>Email</label>
+              <input
+                id={emailId} required type="email" autoComplete="email" className="ar-input" value={email}
+                onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }}
+              />
+              <label className="ar-label" htmlFor={messageId}>Message</label>
+              <textarea
+                id={messageId} required rows={5} className="ar-textarea" value={message}
+                onChange={(e) => setMessage(e.target.value)} style={{ marginBottom: '1.25rem' }}
+              />
+              <div className="ar-hp" aria-hidden="true">
+                <label>
+                  Leave this field empty
+                  <input tabIndex={-1} autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
+                </label>
+              </div>
+              {botRequired && <BotCheck key={botKey} checked={!!botToken} onChange={setBotToken} />}
+              {error && (
+                <p role="alert" className="ar-error-text">{error}</p>
+              )}
+              <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={sending || (botRequired && !botToken)}>
+                {sending ? 'Sending...' : 'Send'}
+              </button>
+            </form>
+          )}
+        </div>
+      </main>
       <Footer />
     </div>
   );

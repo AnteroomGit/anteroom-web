@@ -8,9 +8,13 @@ import { supabase } from '../../lib/supabase';
 import { useAccount } from '../../lib/account';
 import ConfirmDialog from './ConfirmDialog';
 
-// tone="dark" is for the one page that opens on a dark band (the practitioner
-// page). The header then takes the same dark teal so there is no seam.
-export default function Header({ confirmBeforeHome, onConfirmedHome, tone }) {
+// tone="dark" is for pages that open on a dark band (the practitioner pages)
+// and tone="light" for pages that open on the pale teal band (the director
+// pages). The header then takes the colour of the band so there is no seam.
+// directorsLink adds a "For directors" button that goes back to the homepage.
+// The practitioner page uses it so a director who lands there by mistake can
+// get back. It is a button in the menu, not a link that hides on phones.
+export default function Header({ confirmBeforeHome, onConfirmedHome, tone, directorsLink }) {
   const router = useRouter();
   const [showConfirm, setShowConfirm] = useState(false);
   // undefined while checking, null if logged out, otherwise
@@ -58,7 +62,7 @@ export default function Header({ confirmBeforeHome, onConfirmedHome, tone }) {
     <>
       <a href="#main-content" className="ar-skip-link" onClick={handleSkip}>Skip to main content</a>
       {account?.type === 'practitioner' && <div className="ar-practitioner-rail" aria-hidden="true" />}
-      <div className={tone === 'dark' ? 'ar-header ar-header-dark ar-dark' : 'ar-header'}>
+      <div className={tone === 'dark' ? 'ar-header ar-header-dark ar-dark' : tone === 'light' ? 'ar-header ar-header-light' : 'ar-header'}>
         <Link href="/" onClick={handleLogoClick} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none', color: 'inherit' }}>
           <Image src="/images/logo-mark.svg" alt="AnteRoom" width={30} height={30} priority />
           <span className="ar-wordmark" style={{ fontSize: 'var(--text-md)' }}>Ante<span className="ar-wordmark-light">Room</span></span>
@@ -72,8 +76,11 @@ export default function Header({ confirmBeforeHome, onConfirmedHome, tone }) {
           {!checked ? null : account ? (
             <>
               <Link className="ar-nav-link ar-nav-secondary" href="/guides">Guides</Link>
-              {account.type === 'client' && (
+              {account.type === 'client' && !directorsLink && (
                 <Link className="ar-nav-link ar-nav-secondary" href="/for-practitioners">For practitioners</Link>
+              )}
+              {account.type === 'client' && directorsLink && (
+                <Link className="ar-nav-link ar-nav-switch" href="/">For directors</Link>
               )}
               <Link className="ar-nav-link ar-nav-account" href={account.href}>{account.name}</Link>
               <button type="button" className="ar-nav-link ar-nav-button" onClick={handleLogout}>Log out</button>
@@ -81,8 +88,13 @@ export default function Header({ confirmBeforeHome, onConfirmedHome, tone }) {
           ) : (
             <>
               <Link className="ar-nav-link ar-nav-secondary" href="/guides">Guides</Link>
-              <Link className="ar-nav-link ar-nav-secondary" href="/for-practitioners">For practitioners</Link>
-              <Link className="ar-nav-link" href="/login">Log in / Sign up</Link>
+              {directorsLink ? (
+                <Link className="ar-nav-link ar-nav-switch" href="/">For directors</Link>
+              ) : (
+                <Link className="ar-nav-link ar-nav-secondary" href="/for-practitioners">For practitioners</Link>
+              )}
+              {/* Practitioners join by invitation, so on their page it is only "Log in". */}
+              <Link className="ar-nav-link" href="/login">{directorsLink ? 'Log in' : 'Log in / Sign up'}</Link>
             </>
           )}
         </nav>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Header from '../components/Header';
+import PageHead from '../components/PageHead';
 import Footer from '../components/Footer';
 import AddressAutocomplete from '../components/AddressAutocomplete';
 import PhotoUpload from '../components/PhotoUpload';
@@ -147,11 +148,14 @@ export default function AdminPage() {
     }
   }
 
-  function shell(children) {
+  function shell(children, head = { title: 'Practitioners' }) {
     return (
       <div className="ar-root">
-        <Header />
-        <div className="ar-section">{children}</div>
+        <Header tone="dark" />
+        <main>
+          <PageHead eyebrow="Admin" tone="dark" title={head.title} lead={head.lead} />
+          <div className="ar-section">{children}</div>
+        </main>
         <Footer />
       </div>
     );
@@ -162,43 +166,38 @@ export default function AdminPage() {
   if (status === 'signed-out') {
     return shell(
       <div className="ar-card" style={{ maxWidth: 460 }}>
-        <h1 className="ar-h2" style={{ marginTop: 0 }}>Admin</h1>
         <p className="ar-admin-note">Log in with your admin account to use this page.</p>
         <a href="/login" className="ar-btn-primary" style={{ display: 'inline-block', width: 'auto', textDecoration: 'none', textAlign: 'center' }}>Log in</a>
-      </div>
+      </div>,
+      { title: 'Admin' }
     );
   }
 
   if (status === 'not-admin') {
     return shell(
       <div className="ar-card" style={{ maxWidth: 520 }}>
-        <h1 className="ar-h2" style={{ marginTop: 0 }}>This login is not an admin</h1>
         <p className="ar-admin-note">
           You are logged in as <strong>{loginEmail || 'an account without an email'}</strong>, which is not on the admin list.
           To allow it, add that address to <code>ADMIN_EMAILS</code> in Vercel (Settings, then Environment Variables),
           redeploy, and reload this page. Or log in with an account that is already on the list.
         </p>
-      </div>
+      </div>,
+      { title: 'This login is not an admin' }
     );
   }
 
   if (status === 'error') {
     return shell(
       <div className="ar-card" style={{ maxWidth: 460 }}>
-        <h1 className="ar-h2" style={{ marginTop: 0 }}>Could not load</h1>
         <p className="ar-admin-note">Something went wrong loading the practitioners.</p>
         <button type="button" className="ar-btn-primary" style={{ width: 'auto' }} onClick={load}>Try again</button>
-      </div>
+      </div>,
+      { title: 'Could not load' }
     );
   }
 
   return shell(
     <>
-      <h1 className="ar-h2" style={{ marginTop: 0, marginBottom: '0.3rem' }}>Practitioners</h1>
-      <p className="ar-admin-note" style={{ marginBottom: '1.25rem' }}>
-        Edit any profile, upload their picture, or hide them from directors. {rows.length} in total.
-      </p>
-
       <div className="ar-admin-grid">
         <div className="ar-admin-list" role="group" aria-label="Practitioners">
           {rows.length === 0 && <p className="ar-admin-note">No practitioners yet.</p>}
@@ -322,6 +321,7 @@ export default function AdminPage() {
           )}
         </div>
       </div>
-    </>
+    </>,
+    { title: 'Practitioners', lead: `Edit any profile, upload their picture, or hide them from directors. ${rows.length} in total.` }
   );
 }

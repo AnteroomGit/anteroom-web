@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '../../components/Header';
+import PageHead from '../../components/PageHead';
 import Footer from '../../components/Footer';
 import PractitionerAccountNav from '../../components/PractitionerAccountNav';
 import AvailabilityEditor from '../../components/AvailabilityEditor';
@@ -101,11 +102,19 @@ export default function PractitionerAvailability() {
 
   const shell = (inner) => (
     <div className="ar-root">
-      <Header />
-      <div className="ar-account-layout">
-        <PractitionerAccountNav active="availability" />
-        {inner}
-      </div>
+      <Header tone="dark" />
+      <main>
+        <PageHead
+          eyebrow="Your practice"
+          tone="dark"
+          title="Your availability"
+          lead="Choose when directors can ask to speak with you. These are requests, not bookings: you always confirm a time with the director yourself."
+        />
+        <div className="ar-account-layout">
+          <PractitionerAccountNav active="availability" />
+          {inner}
+        </div>
+      </main>
       <Footer />
     </div>
   );
@@ -115,7 +124,6 @@ export default function PractitionerAvailability() {
   if (loadError) {
     return shell(
       <div>
-        <h2 className="ar-h2" style={{ marginTop: 0 }}>Your availability</h2>
         <p role="alert" className="ar-error-text">{loadError}</p>
         <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
           If this keeps happening, get in touch via <a href="/contact" style={{ color: 'var(--brand)' }}>Contact</a>.
@@ -126,12 +134,6 @@ export default function PractitionerAvailability() {
 
   return shell(
     <div>
-      <h2 className="ar-h2" style={{ marginTop: 0 }}>Your availability</h2>
-      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: '-0.5rem', marginBottom: '1.25rem', lineHeight: 1.55 }}>
-        Choose when directors can ask to speak with you. These are requests, not bookings: you always
-        confirm a time with the director yourself.
-      </p>
-
       {!hasSaved && (
         <div className="ar-card" style={{ marginBottom: '1.25rem', borderLeft: '3px solid var(--amber)' }}>
           <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>

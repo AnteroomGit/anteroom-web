@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import Header from '../components/Header';
+import PageHead from '../components/PageHead';
 import Footer from '../components/Footer';
 import PasswordField from '../components/PasswordField';
 import PasswordRules from '../components/PasswordRules';
@@ -107,61 +108,68 @@ export default function ResetPassword() {
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-form-page">
-        {state === 'checking' && (
-          <p role="status" style={{ color: 'var(--ink-soft)' }}>Checking your link...</p>
-        )}
+      <Header tone="light" />
+      <main>
+        <PageHead
+          align="center"
+          overlap
+          title={
+            state === 'invalid' ? 'This link has expired'
+            : state === 'ready' ? 'Set a new password'
+            : state === 'done' ? 'Password updated'
+            : 'Reset your password'
+          }
+          lead={state === 'ready' ? "Choose a password you haven't used here before." : undefined}
+        />
+        <div className="ar-form-page">
+          {state === 'checking' && (
+            <p role="status" style={{ color: 'var(--ink-soft)' }}>Checking your link...</p>
+          )}
 
-        {state === 'invalid' && (
-          <div className="ar-card" style={{ padding: '2rem 1.5rem' }}>
-            <h1 className="ar-h2" style={{ margin: 0 }}>This link has expired</h1>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6, margin: '0.5rem 0 1rem' }}>
-              Password reset links only work once, and only for a short time. We can email you a
-              new one.
-            </p>
-            <a href="/login?reset=1" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', textAlign: 'center', padding: '0.65rem 1.1rem' }}>
-              Send me a new link
-            </a>
-          </div>
-        )}
+          {state === 'invalid' && (
+            <div className="ar-card" style={{ padding: '2rem 1.5rem' }}>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6, margin: '0 0 1rem' }}>
+                Password reset links only work once, and only for a short time. We can email you a
+                new one.
+              </p>
+              <a href="/login?reset=1" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', textAlign: 'center', padding: '0.65rem 1.1rem' }}>
+                Send me a new link
+              </a>
+            </div>
+          )}
 
-        {state === 'ready' && (
-          <>
-            <h1 className="ar-h1" style={{ marginBottom: '0.3rem' }}>Set a new password</h1>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-              Choose a password you haven&apos;t used here before.
-            </p>
-            <form onSubmit={handleSubmit} className="ar-auth-card">
-              <PasswordField
-                label="New password"
-                value={password}
-                onChange={setPassword}
-                autoComplete="new-password"
-                describedBy={rulesId}
-              />
-              <PasswordRules password={password} id={rulesId} />
-              {error && <p role="alert" className="ar-error-text">{error}</p>}
-              <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={busy || !passwordValid(password)}>
-                {busy ? 'Saving...' : 'Save new password'}
-              </button>
-            </form>
-          </>
-        )}
+          {state === 'ready' && (
+            <>
+              <form onSubmit={handleSubmit} className="ar-auth-card">
+                <PasswordField
+                  label="New password"
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete="new-password"
+                  describedBy={rulesId}
+                />
+                <PasswordRules password={password} id={rulesId} />
+                {error && <p role="alert" className="ar-error-text">{error}</p>}
+                <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={busy || !passwordValid(password)}>
+                  {busy ? 'Saving...' : 'Save new password'}
+                </button>
+              </form>
+            </>
+          )}
 
-        {state === 'done' && (
-          <div className="ar-card" style={{ padding: '2rem 1.5rem' }}>
-            <h1 className="ar-h2" style={{ margin: 0 }}>Password updated</h1>
-            <p role="status" style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6, margin: '0.5rem 0 1rem' }}>
-              You&apos;re logged in with your new password. Any other devices that were logged in
-              have been signed out.
-            </p>
-            <a href="/" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', textAlign: 'center', padding: '0.65rem 1.1rem' }}>
-              Continue to AnteRoom
-            </a>
-          </div>
-        )}
-      </div>
+          {state === 'done' && (
+            <div className="ar-card" style={{ padding: '2rem 1.5rem' }}>
+              <p role="status" style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', lineHeight: 1.6, margin: '0 0 1rem' }}>
+                You&apos;re logged in with your new password. Any other devices that were logged in
+                have been signed out.
+              </p>
+              <a href="/" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', textAlign: 'center', padding: '0.65rem 1.1rem' }}>
+                Continue to AnteRoom
+              </a>
+            </div>
+          )}
+        </div>
+      </main>
       <Footer />
     </div>
   );

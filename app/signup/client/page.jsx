@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Mail } from 'lucide-react';
 import Footer from '../../components/Footer';
 import Header from '../../components/Header';
+import PageHead from '../../components/PageHead';
 import BotCheck from '../../components/BotCheck';
 import PasswordField from '../../components/PasswordField';
 import PasswordRules from '../../components/PasswordRules';
@@ -134,109 +135,112 @@ export default function ClientSignup() {
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-form-page">
-        {step === 'form' && (
-          <>
-            <h1 className="ar-h1" style={{ marginBottom: '0.3rem' }}>Create your account</h1>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-              Keep track of your consultations by creating an account.
-            </p>
-
-            <div className="ar-auth-card">
-              <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('google')} style={{ marginBottom: APPLE_ENABLED ? '0.6rem' : 0 }}>
-                <GoogleIcon /> Continue with Google
-              </button>
-              {APPLE_ENABLED && (
-                <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('apple')}>
-                  <AppleIcon /> Continue with Apple
+      <Header tone="light" />
+      <main>
+        <PageHead
+          align="center"
+          overlap
+          title={step === 'form' ? 'Create your account' : 'Almost there'}
+          lead={step === 'form' ? 'Keep track of your consultations by creating an account.' : undefined}
+        />
+        <div className="ar-form-page">
+          {step === 'form' && (
+            <>
+              <div className="ar-auth-card">
+                <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('google')} style={{ marginBottom: APPLE_ENABLED ? '0.6rem' : 0 }}>
+                  <GoogleIcon /> Continue with Google
                 </button>
-              )}
+                {APPLE_ENABLED && (
+                  <button type="button" className="ar-oauth-btn" onClick={() => handleOAuth('apple')}>
+                    <AppleIcon /> Continue with Apple
+                  </button>
+                )}
 
-              <div className="ar-oauth-divider">or</div>
+                <div className="ar-oauth-divider">or</div>
 
-              <form onSubmit={handleSubmit}>
-              <label className="ar-label" htmlFor="signup-email">Email</label>
-              <input id="signup-email" required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
+                <form onSubmit={handleSubmit}>
+                <label className="ar-label" htmlFor="signup-email">Email</label>
+                <input id="signup-email" required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
 
-              <PasswordField
-                label="Password"
-                value={password}
-                onChange={setPassword}
-                autoComplete="new-password"
-                describedBy="signup-password-rules"
-              />
-              <PasswordRules password={password} id="signup-password-rules" />
+                <PasswordField
+                  label="Password"
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete="new-password"
+                  describedBy="signup-password-rules"
+                />
+                <PasswordRules password={password} id="signup-password-rules" />
 
-              <label className="ar-label" htmlFor="signup-first-name">First name</label>
-              <input id="signup-first-name" required autoComplete="given-name" className="ar-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={{ marginBottom: '1rem' }} />
+                <label className="ar-label" htmlFor="signup-first-name">First name</label>
+                <input id="signup-first-name" required autoComplete="given-name" className="ar-input" value={firstName} onChange={(e) => setFirstName(e.target.value)} style={{ marginBottom: '1rem' }} />
 
-              <label className="ar-label" htmlFor="signup-last-name">Last name</label>
-              <input id="signup-last-name" required autoComplete="family-name" className="ar-input" value={lastName} onChange={(e) => setLastName(e.target.value)} style={{ marginBottom: '1rem' }} />
+                <label className="ar-label" htmlFor="signup-last-name">Last name</label>
+                <input id="signup-last-name" required autoComplete="family-name" className="ar-input" value={lastName} onChange={(e) => setLastName(e.target.value)} style={{ marginBottom: '1rem' }} />
 
-              <label className="ar-label" htmlFor="signup-mobile">Mobile number</label>
-              <input id="signup-mobile" required type="tel" autoComplete="tel" className="ar-input" value={mobile} onChange={(e) => setMobile(e.target.value)} style={{ marginBottom: '1.25rem' }} />
+                <label className="ar-label" htmlFor="signup-mobile">Mobile number</label>
+                <input id="signup-mobile" required type="tel" autoComplete="tel" className="ar-input" value={mobile} onChange={(e) => setMobile(e.target.value)} style={{ marginBottom: '1.25rem' }} />
 
-              <label className="ar-label">What brings you here? Select all that apply.</label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
-                {REASONS.map((r) => (
-                  <label key={r.id} className="ar-checkbox-row" style={{ margin: 0 }}>
-                    <input type="checkbox" checked={reasons.includes(r.id)} onChange={() => toggleReason(r.id)} style={{ marginTop: '0.15rem' }} />
-                    <span style={{ color: 'var(--ink)' }}>{r.label}</span>
-                  </label>
-                ))}
+                <label className="ar-label">What brings you here? Select all that apply.</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
+                  {REASONS.map((r) => (
+                    <label key={r.id} className="ar-checkbox-row" style={{ margin: 0 }}>
+                      <input type="checkbox" checked={reasons.includes(r.id)} onChange={() => toggleReason(r.id)} style={{ marginTop: '0.15rem' }} />
+                      <span style={{ color: 'var(--ink)' }}>{r.label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <label className="ar-checkbox-row">
+                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: '0.15rem' }} />
+                  <span>
+                    I agree to the <a href="/terms">Terms of Service</a>, and to AnteRoom's use of my
+                    information in accordance with its <a href="/privacy">Privacy Policy</a>.
+                  </span>
+                </label>
+
+                <BotCheck key={botKey} checked={botVerified} onChange={setBotVerified} />
+
+                {signupError && (
+                  <p role="alert" style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{signupError}</p>
+                )}
+
+                <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={!pwValid || !agreed || !botVerified || submitting}>
+                  {submitting ? 'Creating account...' : 'Create account'}
+                </button>
+                </form>
               </div>
 
-              <label className="ar-checkbox-row">
-                <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: '0.15rem' }} />
-                <span>
-                  I agree to the <a href="/terms">Terms of Service</a>, and to AnteRoom's use of my
-                  information in accordance with its <a href="/privacy">Privacy Policy</a>.
-                </span>
-              </label>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '1.25rem' }}>
+                Already have an account? <a href="/login" style={{ color: 'var(--brand)' }}>Log in</a>
+              </p>
+            </>
+          )}
 
-              <BotCheck key={botKey} checked={botVerified} onChange={setBotVerified} />
-
-              {signupError && (
-                <p role="alert" style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{signupError}</p>
-              )}
-
-              <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={!pwValid || !agreed || !botVerified || submitting}>
-                {submitting ? 'Creating account...' : 'Create account'}
-              </button>
-              </form>
+          {step === 'verifying' && (
+            <div className="ar-card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
+              <Mail size={34} style={{ color: 'var(--brand)', marginBottom: '0.75rem' }} />
+              <h2 className="ar-h2" style={{ marginTop: 0 }}>Check your email</h2>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
+                We've sent a real verification link to <strong>{email}</strong>. Click it, then come
+                back and log in. Your account is active from that point on.
+              </p>
+              <a href="/login" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', marginBottom: '0.9rem' }}>
+                Go to login
+              </a>
+              <div>
+                <button className="ar-btn-ghost" onClick={handleResend} disabled={resent}>
+                  {resent ? 'Email resent' : "Didn't get it? Resend"}
+                </button>
+                {resendError && (
+                  <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginTop: '0.6rem' }}>
+                    Couldn't resend: {resendError}
+                  </p>
+                )}
+              </div>
             </div>
-
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '1.25rem' }}>
-              Already have an account? <a href="/login" style={{ color: 'var(--brand)' }}>Log in</a>
-            </p>
-          </>
-        )}
-
-        {step === 'verifying' && (
-          <div className="ar-card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-            <Mail size={34} style={{ color: 'var(--brand)', marginBottom: '0.75rem' }} />
-            <h2 className="ar-h2" style={{ marginTop: 0 }}>Check your email</h2>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-              We've sent a real verification link to <strong>{email}</strong>. Click it, then come
-              back and log in. Your account is active from that point on.
-            </p>
-            <a href="/login" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', marginBottom: '0.9rem' }}>
-              Go to login
-            </a>
-            <div>
-              <button className="ar-btn-ghost" onClick={handleResend} disabled={resent}>
-                {resent ? 'Email resent' : "Didn't get it? Resend"}
-              </button>
-              {resendError && (
-                <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginTop: '0.6rem' }}>
-                  Couldn't resend: {resendError}
-                </p>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </main>
       <Footer />
     </div>
   );

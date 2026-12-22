@@ -64,7 +64,7 @@ function costAnswer(endLabel, price) {
 }
 
 function Chip({ tone = 'tint', children }) {
-  return <span className={`ar-pp-chip ar-pp-chip-${tone}`}>{children}</span>;
+  return <span className={tone === 'tint' ? 'ar-pill' : `ar-pill ar-pill-${tone}`}>{children}</span>;
 }
 
 // The page a practitioner lands on from "For practitioners" or "List your
@@ -96,40 +96,40 @@ export default function ForPractitioners() {
 
   return (
     <div className="ar-root">
-      <Header tone="dark" />
+      <Header tone="dark" directorsLink />
 
-      <main className="ar-pp">
-        <section className="ar-pp-hero ar-dark">
+      <main>
+        <section className="ar-hero ar-tone-dark">
           <div className="ar-wrap">
-            <p className="ar-pp-eyebrow">For registered liquidators, including SBR practitioners</p>
-            <h1 className="ar-pp-h1">
+            <p className="ar-eyebrow">For registered liquidators, including SBR practitioners</p>
+            <h1 className="ar-hero-title">
               Meet directors earlier, <span>with their situation already summarised.</span>
             </h1>
-            <p className="ar-pp-lead">
+            <p className="ar-hero-lead">
               AnteRoom is a free triage tool for Australian company directors facing ATO debt,
               Director Penalty Notices and statutory demands. When a director asks to speak with you,
               you see their answers first, and a short briefing from any reports they choose to add.
             </p>
-            <div className="ar-pp-actions">
-              <a href={REQUEST_INVITATION} className="ar-pp-btn">Request an invitation</a>
-              <a href="/how-we-work" className="ar-pp-link-light">How verification and fees work</a>
+            <div className="ar-hero-actions">
+              <a href={REQUEST_INVITATION} className="ar-btn-light ar-btn-lg">Request an invitation</a>
+              <a href="/how-we-work" className="ar-hero-link">How verification and fees work</a>
             </div>
-            <p className="ar-pp-meta">AnteRoom is invitation only while it launches.</p>
+            <p className="ar-hero-meta">AnteRoom is invitation only while it launches.</p>
 
             <div
-              className="ar-pp-window"
+              className="ar-window"
               role="img"
               aria-label="Example of what a practitioner sees: a list of requests from directors and, beside it, a short briefing written from the reports one director added. The names, businesses and figures are made up."
             >
-              <div className="ar-pp-window-bar">
-                <span><strong>Appointments</strong> <span className="ar-pp-soft">&middot; requests from directors</span></span>
+              <div className="ar-window-bar">
+                <span><strong>Appointments</strong> <span className="ar-soft">&middot; requests from directors</span></span>
                 <Chip tone="amber">Example, made-up directors and figures</Chip>
               </div>
               <div className="ar-pp-window-body">
                 <div className="ar-pp-list">
                   {REQUESTS.map((r) => (
                     <div key={r.name} className={r.on ? 'ar-pp-row ar-pp-row-on' : 'ar-pp-row'}>
-                      <div className="ar-pp-row-top"><strong>{r.name}</strong><span className="ar-pp-soft">{r.day}</span></div>
+                      <div className="ar-pp-row-top"><strong>{r.name}</strong><span className="ar-soft">{r.day}</span></div>
                       <div className="ar-pp-row-co">{r.business}</div>
                       <div className="ar-pp-chips">
                         {r.chips.map(([label, tone]) => <Chip key={label} tone={tone}>{label}</Chip>)}
@@ -173,26 +173,26 @@ export default function ForPractitioners() {
           </div>
         </section>
 
-        <section className="ar-pp-after-window" aria-label="At a glance">
+        <section className="ar-after-hero" aria-label="At a glance">
           <div className="ar-wrap">
-            <dl className="ar-pp-facts">
-              <div className="ar-pp-fact"><dt>What directors pay</dt><dd>$0</dd></div>
-              <div className="ar-pp-fact"><dt>Referral fees and success fees</dt><dd>$0</dd></div>
-              <div className="ar-pp-fact"><dt>{membershipLabel}</dt><dd className={membershipValue.length > 9 ? 'ar-pp-fact-long' : undefined}>{membershipValue}</dd></div>
-              <div className="ar-pp-fact"><dt>Paid placement in results</dt><dd>No</dd></div>
+            <dl className="ar-facts-band">
+              <div className="ar-fact"><dt>What directors pay</dt><dd>$0</dd></div>
+              <div className="ar-fact"><dt>Referral fees and success fees</dt><dd>$0</dd></div>
+              <div className="ar-fact"><dt>{membershipLabel}</dt><dd className={membershipValue.length > 9 ? 'ar-fact-long' : undefined}>{membershipValue}</dd></div>
+              <div className="ar-fact"><dt>Paid placement in results</dt><dd>No</dd></div>
             </dl>
           </div>
         </section>
 
-        <section className="ar-pp-section">
+        <section className="ar-block">
           <div className="ar-wrap">
-            <h2 className="ar-pp-title">What you get</h2>
-            <p className="ar-pp-sub">The tools are small on purpose. The point is a better first conversation.</p>
-            <div className="ar-pp-cards">
-              <article className="ar-pp-card">
-                <p className="ar-pp-card-n">01</p>
+            <h2 className="ar-title">What you get</h2>
+            <p className="ar-sub">The tools are small on purpose. The point is a better first conversation.</p>
+            <div className="ar-cards">
+              <article className="ar-feature">
+                <p className="ar-feature-n">01</p>
                 <h3>A verified profile</h3>
-                <p className="ar-pp-card-text">
+                <p className="ar-feature-text">
                   Your name, firm, suburb, specialties and a short bio, with a verified badge once your
                   registration has been checked.
                 </p>
@@ -202,7 +202,7 @@ export default function ForPractitioners() {
                       <span className="ar-pp-avatar" aria-hidden="true">AE</span>
                       <div>
                         <div className="ar-pp-profile-name"><strong>Alex Example</strong> <Chip tone="sage">Verified</Chip></div>
-                        <div className="ar-pp-soft">Example Advisory, Melbourne VIC</div>
+                        <div className="ar-soft">Example Advisory, Melbourne VIC</div>
                       </div>
                     </div>
                     <div className="ar-pp-chips ar-pp-chips-top">
@@ -215,10 +215,10 @@ export default function ForPractitioners() {
                 </div>
               </article>
 
-              <article className="ar-pp-card">
-                <p className="ar-pp-card-n">02</p>
+              <article className="ar-feature">
+                <p className="ar-feature-n">02</p>
                 <h3>Their answers first</h3>
-                <p className="ar-pp-card-text">
+                <p className="ar-feature-text">
                   You see the answers they gave, the notice they received and anything they chose to add,
                   with a short case summary you can download as a PDF. It is marked as self-reported
                   background, not advice.
@@ -226,16 +226,16 @@ export default function ForPractitioners() {
                 <div className="ar-pp-preview">
                   <div className="ar-pp-tile">
                     <strong>Short case summary (PDF)</strong>
-                    <div className="ar-pp-soft">Self-reported background from the director, not advice.</div>
+                    <div className="ar-soft">Self-reported background from the director, not advice.</div>
                   </div>
                   <p className="ar-pp-note">One for each enquiry.</p>
                 </div>
               </article>
 
-              <article className="ar-pp-card">
-                <p className="ar-pp-card-n">03</p>
+              <article className="ar-feature">
+                <p className="ar-feature-n">03</p>
                 <h3>Their numbers, summarised</h3>
-                <p className="ar-pp-card-text">
+                <p className="ar-feature-text">
                   If a director adds their latest reports, AnteRoom reads them and writes you a short
                   briefing before the call. It says it is AI-written, says which files it was built from
                   and lists what is missing.
@@ -250,10 +250,10 @@ export default function ForPractitioners() {
                 </div>
               </article>
 
-              <article className="ar-pp-card">
-                <p className="ar-pp-card-n">04</p>
+              <article className="ar-feature">
+                <p className="ar-feature-n">04</p>
                 <h3>Simple tracking</h3>
-                <p className="ar-pp-card-text">
+                <p className="ar-feature-text">
                   Set a status on each enquiry and keep private notes that the director never sees.
                   Requests appear in your AnteRoom dashboard.
                 </p>
@@ -263,7 +263,7 @@ export default function ForPractitioners() {
                       {STATUSES.map((s, i) => <Chip key={s} tone={i === 0 ? 'on' : 'plain'}>{s}</Chip>)}
                     </div>
                     <div className="ar-pp-private">
-                      <strong>Private note</strong> <span className="ar-pp-soft">(only you see this)</span>
+                      <strong>Private note</strong> <span className="ar-soft">(only you see this)</span>
                       <br />
                       Wants to wait for the ATO reply before deciding.
                     </div>
@@ -275,10 +275,10 @@ export default function ForPractitioners() {
           </div>
         </section>
 
-        <section className="ar-pp-section">
+        <section className="ar-block">
           <div className="ar-wrap">
-            <h2 className="ar-pp-title">How you join</h2>
-            <ol className="ar-pp-steps">
+            <h2 className="ar-title">How you join</h2>
+            <ol className="ar-steps">
               <li>
                 <h3>Ask for an invitation</h3>
                 <p>Send a short message with your name, firm and ASIC registered liquidator number.</p>
@@ -308,18 +308,18 @@ export default function ForPractitioners() {
           </div>
         </section>
 
-        <section className="ar-pp-section">
-          <div className="ar-wrap ar-pp-faq-layout">
+        <section className="ar-block">
+          <div className="ar-wrap ar-row">
             <div>
-              <h2 className="ar-pp-title">Questions</h2>
-              <p className="ar-pp-sub">
+              <h2 className="ar-title">Questions</h2>
+              <p className="ar-sub">
                 The short answers. The long ones are on <a href="/how-we-work">How We Work</a>,
                 including what you can say about AnteRoom in your own DIRRI.
               </p>
             </div>
-            <div className="ar-pp-faq">
+            <div className="ar-faq-list">
               {faq.map(([question, answer]) => (
-                <details key={question}>
+                <details key={question} className="ar-faq">
                   <summary>{question}</summary>
                   <p>{answer}</p>
                 </details>
@@ -328,16 +328,16 @@ export default function ForPractitioners() {
           </div>
         </section>
 
-        <section className="ar-pp-section ar-pp-section-last">
+        <section className="ar-block ar-block-last">
           <div className="ar-wrap">
-            <div className="ar-pp-cta ar-dark">
+            <div className="ar-cta-panel ar-tone-dark">
               <div>
                 <h2>Registered liquidator? <span>Ask for an invitation.</span></h2>
                 <p>AnteRoom is invitation only while it launches.</p>
               </div>
-              <a href={REQUEST_INVITATION} className="ar-pp-btn">Request an invitation</a>
+              <a href={REQUEST_INVITATION} className="ar-btn-light ar-btn-lg">Request an invitation</a>
             </div>
-            <p className="ar-pp-footnote">
+            <p className="ar-footnote">
               Already invited? Use the personal link we sent you. Already a member? <a href="/login">Log in</a>.
             </p>
           </div>

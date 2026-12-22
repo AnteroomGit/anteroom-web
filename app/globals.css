@@ -19,6 +19,7 @@ html, body { margin: 0; padding: 0; height: 100%; }
   --brand-dark: #093538;
   --brand-tint: #E2EEEE;
   --on-dark: #BFD8D6;
+  --brand-mid: #347A7F; /* the second line of a headline on a light band; for large text only */
   --clay: #A63A2B;
   --clay-tint: #F8E9E5;
   --amber: #7F5300;
@@ -44,13 +45,19 @@ html, body { margin: 0; padding: 0; height: 100%; }
   --space-9: 6rem;
   --space-10: 8rem;
 
-  /* One corner system: 4px for controls, 6px for panels, 8px for dialogs. */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  /* One corner system: 10px for fields, 14px for tiles and banners, 22px for
+     cards, windows and dialogs, 32px for the big closing panel, and a full
+     pill for buttons and small labels. */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
   --shadow-pop: 0 8px 24px rgba(23, 33, 32, 0.16);
+  /* The only other shadow: an example window hanging over the edge of a band. */
+  --shadow-window: 0 36px 70px -28px rgba(3, 20, 22, 0.55);
 
-  /* Eight text sizes. Reach for these before writing a new one. */
+  /* Eleven text sizes. Reach for these before writing a new one. */
   --text-xs: 0.78rem;
   --text-sm: 0.86rem;
   --text-base: 0.94rem;
@@ -59,9 +66,18 @@ html, body { margin: 0; padding: 0; height: 100%; }
   --text-xl: 1.6rem;
   --text-2xl: 2rem;
   --text-hero: clamp(1.95rem, 4.2vw, 2.75rem);
+  --text-display: clamp(2rem, 6.1vw, 4.6rem); /* the headline that opens a landing page */
+  --text-title: clamp(1.7rem, 3.8vw, 2.8rem); /* page titles and section titles */
+  --text-stat: clamp(2rem, 3.4vw, 2.4rem); /* big numbers */
 
-  /* Karst is for the main headline, big numbers and the wordmark only.
-     Everything else is the body font in weights 400, 500, 600 and 700. */
+  /* How far an example window hangs over the bottom edge of a band, and the gap between sections. */
+  --overlap: 7rem;
+  --overlap-form: 5rem;
+  --overlap-sm: 2.75rem; /* the same, for a form card under a page head */
+  --gap: clamp(3.5rem, 7vw, 6rem);
+
+  /* Karst is for headlines, big numbers and the wordmark. Everything else is
+     the body font in weights 400, 500, 600 and 700. */
   --font-display: var(--font-karst, system-ui), system-ui, sans-serif;
   --font-ui: var(--font-body, system-ui), system-ui, sans-serif;
 
@@ -92,7 +108,7 @@ html, body { margin: 0; padding: 0; height: 100%; }
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.ar-dark { --focus: #FFFFFF; }
+.ar-dark, .ar-tone-dark { --focus: #FFFFFF; }
 
 /* ---------------------------------------------------------------
    Text
@@ -102,8 +118,8 @@ html, body { margin: 0; padding: 0; height: 100%; }
 :where(.ar-root) h2,
 :where(.ar-root) h3,
 :where(.ar-root) h4 { color: var(--ink); line-height: 1.2; font-family: var(--font-ui); }
-:where(.ar-root) h1 { font-family: var(--font-display); font-weight: 800; font-size: var(--text-2xl); letter-spacing: -0.01em; }
-:where(.ar-root) h2 { font-weight: 700; font-size: var(--text-lg); letter-spacing: -0.005em; }
+:where(.ar-root) h1 { font-family: var(--font-display); font-weight: 800; font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.02em; font-variant-ligatures: none; text-wrap: balance; }
+:where(.ar-root) h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); line-height: 1.1; letter-spacing: -0.015em; font-variant-ligatures: none; text-wrap: balance; }
 :where(.ar-root) h3 { font-weight: 700; font-size: var(--text-md); line-height: 1.3; }
 :where(.ar-root) h4 { font-weight: 700; font-size: var(--text-sm); }
 
@@ -111,12 +127,9 @@ html, body { margin: 0; padding: 0; height: 100%; }
 .ar-root a:hover { color: var(--brand-dark); }
 
 .ar-display { font-family: var(--font-display); font-weight: 800; font-size: var(--text-hero); line-height: 1.1; letter-spacing: -0.015em; }
-.ar-h1 { font-family: var(--font-display); font-weight: 800; font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -0.01em; }
-.ar-h2 { font-size: var(--text-lg); font-weight: 700; line-height: 1.25; }
+.ar-h1 { font-family: var(--font-display); font-weight: 800; font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.02em; font-variant-ligatures: none; text-wrap: balance; }
+.ar-h2 { font-family: var(--font-display); font-weight: 800; font-size: var(--text-xl); line-height: 1.1; letter-spacing: -0.015em; font-variant-ligatures: none; }
 .ar-h3 { font-size: var(--text-md); font-weight: 700; line-height: 1.3; }
-@media (max-width: 640px) {
-  .ar-h1 { font-size: var(--text-xl); }
-}
 
 .ar-wordmark { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; }
 .ar-wordmark-light { font-weight: 300; }
@@ -125,9 +138,13 @@ html, body { margin: 0; padding: 0; height: 100%; }
    Header and navigation
 --------------------------------------------------------------- */
 .ar-header {
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4);
   padding: 0.8rem max(var(--page-pad), calc((100% - var(--page-max)) / 2)); border-bottom: 1px solid var(--line);
   background: var(--paper-raised);
+  /* As tall as a header with the menu pill in it (pill 2.6rem + padding 1.6rem + the line). The menu
+     fills in after the page loads and a signed in menu has no pill, so without this the page jumped
+     down a little when the pill appeared and signed in pages sat higher than the rest. */
+  min-height: calc(4.2rem + 1px);
 }
 .ar-nav { display: flex; gap: var(--space-5); align-items: center; min-width: 0; }
 .ar-nav-link { font-size: var(--text-sm); font-weight: 500; color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -135,13 +152,18 @@ html, body { margin: 0; padding: 0; height: 100%; }
 .ar-root a.ar-nav-link:hover { color: var(--brand); text-decoration: underline; }
 .ar-nav-account { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
 .ar-nav-button { background: none; border: none; padding: 0; cursor: pointer; }
+/* The plain text links get a bigger tap area without moving anything on the page. */
+.ar-nav-secondary, .ar-nav-account, .ar-nav-button { padding: 0.75rem 0.3rem; margin: -0.75rem -0.3rem; }
+/* The one button in the menu (Log in / Sign up, or For directors) is a pill. */
+.ar-root a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account) {
+  display: inline-flex; align-items: center; min-height: 2.6rem; padding: 0 1.2rem;
+  border: 1px solid var(--brand); border-radius: var(--radius-pill); color: var(--brand);
+}
+.ar-root a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account):hover { background: var(--brand-tint); color: var(--brand-dark); text-decoration: none; }
 @media (max-width: 720px) {
   .ar-nav-secondary { display: none; }
-  .ar-header { padding: 0.7rem var(--space-4); }
+  .ar-header { padding: 0.7rem var(--space-4); min-height: calc(4rem + 1px); }
   .ar-nav { gap: var(--space-4); }
-}
-@media (max-width: 420px) {
-  .ar-header { flex-wrap: wrap; row-gap: var(--space-1); }
 }
 
 /* A thin bar down the left edge tells a practitioner they are in their own area. */
@@ -151,19 +173,30 @@ html, body { margin: 0; padding: 0; height: 100%; }
 }
 .ar-practitioner-badge {
   font-size: var(--text-xs); font-weight: 600; color: var(--brand);
-  background: var(--brand-tint); border-radius: var(--radius-sm);
-  padding: 0.1rem 0.5rem; margin-left: 0.3rem;
+  background: var(--brand-tint); border-radius: var(--radius-pill);
+  padding: 0.1rem 0.6rem; margin-left: 0.3rem;
 }
 
-/* The header on a page that opens on a dark band (the practitioner page). It
-   takes the band's colour so there is no seam. */
+/* The header on a director page that opens on the pale band. */
+.ar-header-light { background: var(--brand-tint); border-bottom-color: var(--brand-tint); }
+.ar-root .ar-header-light a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account):hover { background: #FFFFFF; color: var(--brand-dark); }
+
+/* The header on a practitioner page. It takes the dark teal of the band under it,
+   so there is no seam, and it tells a practitioner which side of AnteRoom this is. */
 .ar-header-dark { background: var(--brand-dark); border-bottom-color: var(--brand-dark); color: #fff; }
 .ar-root .ar-header-dark a.ar-nav-link, .ar-root .ar-header-dark .ar-nav-button { color: #fff; }
-.ar-root .ar-header-dark a.ar-nav-link:hover { color: #fff; }
-.ar-root .ar-header-dark a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account) {
-  padding: 0.55rem 1.1rem; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px;
+.ar-root .ar-header-dark a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account) { color: #fff; border-color: rgba(255, 255, 255, 0.55); }
+.ar-root .ar-header-dark a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account):hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
+/* "For directors": the way back for a director who landed on a practitioner page by mistake. */
+.ar-root .ar-header-dark a.ar-nav-link.ar-nav-switch:not(.ar-nav-secondary):not(.ar-nav-account) { background: #FFFFFF; border-color: #FFFFFF; color: var(--brand-dark); font-weight: 700; }
+.ar-root .ar-header-dark a.ar-nav-link.ar-nav-switch:not(.ar-nav-secondary):not(.ar-nav-account):hover { background: var(--brand-tint); border-color: var(--brand-tint); color: var(--brand-dark); }
+/* On a phone the menu pills are a little shorter (still 44px tall, so easy to tap). With the brand they wrap onto a second row. */
+@media (max-width: 560px) {
+  .ar-header { min-height: calc(3.7rem + 1px); }
+  .ar-nav { gap: var(--space-3); }
+  .ar-root a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account) { min-height: 2.3rem; padding: 0 1rem; }
 }
-.ar-root .ar-header-dark a.ar-nav-link:not(.ar-nav-secondary):not(.ar-nav-account):hover { background: rgba(255, 255, 255, 0.14); text-decoration: none; }
+.ar-practitioner-badge { white-space: nowrap; }
 
 /* Skip link for keyboard users. Hidden until it has focus. */
 .ar-skip-link {
@@ -181,120 +214,178 @@ html, body { margin: 0; padding: 0; height: 100%; }
 }
 
 /* ---------------------------------------------------------------
-   Layout: bands, and rows with a heading on the left
+   Layout and the page kit
+   Every landing page, page head and closing panel is built from the parts
+   below: a band with a tone (light for directors, dark for practitioners),
+   big Karst headlines, pill buttons, an example window, a facts band, steps,
+   cards, questions and a call to action panel. DESIGN.md has the rules.
 --------------------------------------------------------------- */
 .ar-wrap { max-width: calc(var(--page-max) + 2 * var(--page-pad)); margin: 0 auto; padding: 0 var(--page-pad); width: 100%; }
-.ar-band { padding: var(--space-7) 0; border-bottom: 1px solid var(--line); }
-.ar-band-white { background: var(--paper-raised); }
-.ar-band-paper { background: var(--paper); }
-.ar-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-4) var(--space-7); }
-.ar-row-head h2 { margin: 0; }
-.ar-row-head p { margin: var(--space-2) 0 0; color: var(--ink-soft); font-size: var(--text-sm); max-width: 22rem; }
-@media (max-width: 800px) {
-  .ar-row { grid-template-columns: 1fr; }
-}
+.ar-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-5) var(--space-8); align-items: start; }
+.ar-row-head p { margin: var(--space-3) 0 0; color: var(--ink-soft); font-size: var(--text-base); line-height: 1.55; max-width: 22rem; }
+@media (max-width: 900px) { .ar-row { grid-template-columns: minmax(0, 1fr); } }
 
-/* Numbered steps. The numbers come from the list, not from the markup. */
-.ar-steps { list-style: none; margin: 0; padding: 0; counter-reset: ar-step; }
-.ar-steps li {
-  counter-increment: ar-step; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr);
-  gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--line);
+/* Tones. Light is the version for directors, dark is the version for practitioners. */
+.ar-tone-light { --tone-bg: var(--brand-tint); --tone-fg: var(--brand-dark); --tone-soft: var(--brand); --tone-accent: var(--brand-mid); }
+.ar-tone-dark { --tone-bg: var(--brand-dark); --tone-fg: #FFFFFF; --tone-soft: var(--on-dark); --tone-accent: var(--on-dark); }
+
+/* The band that opens a landing page. It is a block formatting context so the
+   example window can hang over its bottom edge without dragging the colour down. */
+.ar-hero { display: flow-root; background: var(--tone-bg); color: var(--tone-fg); padding-top: var(--space-7); }
+.ar-eyebrow { margin: 0 0 var(--space-4); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tone-soft); }
+.ar-hero-title {
+  margin: 0 0 var(--space-5); max-width: 13em; font-family: var(--font-display); font-weight: 800;
+  font-size: var(--text-display); line-height: 1.01; letter-spacing: -0.02em; font-variant-ligatures: none;
+  text-wrap: balance; color: var(--tone-fg);
 }
-.ar-steps li:first-child { border-top: 0; padding-top: 0; }
+.ar-hero-title span { color: var(--tone-accent); }
+.ar-hero-title .ar-line { display: block; }
+.ar-hero-lead { margin: 0 0 var(--space-5); max-width: 36rem; font-size: var(--text-md); line-height: 1.55; color: var(--tone-soft); }
+.ar-root .ar-tone-dark .ar-hero-lead a { color: #FFFFFF; }
+.ar-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
+.ar-root a.ar-hero-link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--tone-fg); font-size: var(--text-base); font-weight: 500; }
+.ar-root a.ar-hero-link:hover { color: var(--tone-fg); text-decoration-thickness: 2px; }
+.ar-hero-meta { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--tone-soft); }
+
+/* A smaller band for the top of a reading page, a form page or an account page. */
+.ar-pagehead { background: var(--tone-bg); color: var(--tone-fg); padding: var(--space-7) 0 var(--space-7); }
+.ar-pagehead-title { margin: 0; max-width: 20em; font-family: var(--font-display); font-weight: 800; font-size: var(--text-title); line-height: 1.04; letter-spacing: -0.02em; font-variant-ligatures: none; text-wrap: balance; color: var(--tone-fg); }
+.ar-pagehead-lead { margin: var(--space-4) 0 0; max-width: 40rem; font-size: var(--text-md); line-height: 1.55; color: var(--tone-soft); }
+.ar-pagehead .ar-hero-meta { margin-top: var(--space-3); }
+.ar-pagehead-center { text-align: center; }
+.ar-pagehead-center .ar-pagehead-title, .ar-pagehead-center .ar-pagehead-lead { margin-left: auto; margin-right: auto; }
+/* A form card that hangs over the bottom edge of the band, the way the example windows do. */
+.ar-pagehead-over { padding-bottom: calc(var(--overlap-form) + var(--space-7)); }
+.ar-pagehead.ar-pagehead-over + * { position: relative; z-index: 2; margin-top: calc(-1 * var(--overlap-form)); }
+/* A smaller overlap, for a wide card like a result that is only a few lines tall. */
+.ar-pagehead-over.ar-pagehead-over-sm { padding-bottom: calc(var(--overlap-sm) + var(--space-7)); }
+.ar-pagehead.ar-pagehead-over.ar-pagehead-over-sm + * { margin-top: calc(-1 * var(--overlap-sm)); }
+.ar-after-head { padding-top: var(--space-7); }
+.ar-eyebrow a { color: inherit; }
+
+/* The example window. Inside a hero it hangs over the bottom edge of the band. */
+.ar-window { position: relative; z-index: 2; background: var(--paper-raised); color: var(--ink); border-radius: var(--radius-lg); box-shadow: var(--shadow-window); overflow: hidden; }
+.ar-hero .ar-window { margin: var(--space-8) 0 calc(-1 * var(--overlap)); }
+.ar-window-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-5); background: var(--paper); border-bottom: 1px solid var(--line); font-size: var(--text-sm);
+}
+.ar-window-bar .ar-pill { border-radius: 12px; }
+.ar-soft { color: var(--ink-soft); }
+.ar-after-hero { padding-top: calc(var(--overlap) + var(--space-7)); }
+
+/* Small labels: status words, tags and example markers. */
+.ar-pill { display: inline-block; padding: 0.05rem 0.65rem; border-radius: var(--radius-pill); background: var(--brand-tint); color: var(--brand); font-size: var(--text-xs); font-weight: 600; line-height: 1.5; }
+.ar-pill-white { background: #FFFFFF; }
+.ar-pill-sage { background: var(--sage-tint); color: var(--sage); }
+.ar-pill-amber { background: var(--amber-tint); color: var(--amber); }
+.ar-pill-on { background: var(--brand); color: #FFFFFF; }
+.ar-pill-plain { background: #FFFFFF; color: var(--ink); font-weight: 400; }
+
+/* Sections and their titles. */
+.ar-block { padding-top: var(--gap); }
+.ar-block-last { padding-bottom: var(--space-8); }
+.ar-block-tint { margin-top: var(--gap); padding: var(--gap) 0; background: var(--brand-tint); }
+.ar-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--text-title); line-height: 1.05; letter-spacing: -0.015em; font-variant-ligatures: none; text-wrap: balance; color: var(--ink); }
+.ar-sub { margin: var(--space-3) 0 0; max-width: 36rem; font-size: var(--text-md); line-height: 1.55; color: var(--ink-soft); }
+
+/* Four facts in a row. Each cell is a plain definition: a big word with its label under it. */
+.ar-facts-band {
+  margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden;
+}
+.ar-fact { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-2); padding: var(--space-5); background: var(--paper-raised); }
+.ar-fact dt { font-size: var(--text-sm); color: var(--ink-soft); }
+.ar-fact dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--text-stat); line-height: 1; font-variant-ligatures: none; color: var(--brand); }
+.ar-fact dd.ar-fact-long { font-size: var(--text-xl); }
+@media (max-width: 900px) { .ar-facts-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ar-fact { padding: var(--space-4); } .ar-fact dd { font-size: var(--text-xl); } }
+
+/* Cards that explain things: a number, a title, a few lines and, if it helps, a small example. */
+.ar-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+.ar-feature { display: flex; flex-direction: column; padding: clamp(1.25rem, 2.4vw, 2rem); background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.ar-feature-n { margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 800; font-size: var(--text-xs); letter-spacing: 0.08em; color: var(--brand); }
+.ar-feature h3 { margin: 0 0 var(--space-2); font-size: var(--text-lg); line-height: 1.25; }
+.ar-feature .ar-feature-text { margin: 0; font-size: var(--text-base); line-height: 1.6; color: var(--ink-soft); }
+.ar-feature .ar-feature-text a { color: var(--brand); }
+@media (max-width: 900px) { .ar-cards { grid-template-columns: minmax(0, 1fr); } }
+
+/* Numbered steps in a row. The numbers come from the list, not from the markup. */
+.ar-steps {
+  --cols: 4; list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; counter-reset: ar-step;
+}
+.ar-steps-3 { --cols: 3; }
+.ar-steps li { counter-increment: ar-step; padding: var(--space-5); background: var(--paper-raised); }
 .ar-steps li::before {
-  content: counter(ar-step); font-family: var(--font-display); font-weight: 800;
-  font-size: var(--text-lg); line-height: 1.2; color: var(--brand);
+  content: 'Step ' counter(ar-step); display: inline-block; margin-bottom: var(--space-3); padding: 0.05rem 0.7rem;
+  border-radius: var(--radius-pill); background: var(--brand-tint); color: var(--brand); font-size: var(--text-xs); font-weight: 700;
 }
-.ar-steps h3 { margin: 0 0 var(--space-1); }
-.ar-steps p { margin: 0; max-width: 40rem; line-height: 1.55; }
+.ar-steps h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
+.ar-steps p { margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--ink-soft); }
+@media (max-width: 1000px) { .ar-steps { --cols: 2; } .ar-steps-3 { --cols: 1; } }
+@media (max-width: 560px) { .ar-steps { --cols: 1; } }
 
-/* A list of facts: a bold term on the left, the detail on the right. */
-.ar-facts { margin: 0; padding: 0; }
-.ar-facts > div {
-  display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
-  gap: var(--space-1) var(--space-5); padding: var(--space-4) 0; border-top: 1px solid var(--line);
+/* The closing panel. */
+.ar-cta-panel {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5) var(--space-7);
+  padding: clamp(1.75rem, 5.5vw, 4.2rem); background: var(--tone-bg); color: var(--tone-fg); border-radius: var(--radius-xl);
 }
-.ar-facts > div:first-child { border-top: 0; padding-top: 0; }
-.ar-facts dt { font-weight: 700; }
-.ar-facts dd { margin: 0; max-width: 40rem; }
-@media (max-width: 640px) {
-  .ar-facts > div { grid-template-columns: 1fr; }
+.ar-cta-panel > div { flex: 1 1 24rem; min-width: 0; }
+.ar-cta-panel h2 {
+  margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 4.4vw, 3.2rem);
+  line-height: 1.02; letter-spacing: -0.02em; font-variant-ligatures: none; color: var(--tone-fg); text-wrap: balance;
 }
+.ar-cta-panel h2 span { color: var(--tone-accent); }
+.ar-cta-panel p { margin: 0; font-size: var(--text-base); color: var(--tone-soft); }
+.ar-footnote { margin: var(--space-4) 0 0; text-align: center; font-size: var(--text-sm); color: var(--ink-soft); }
+/* The slim version of the panel: a line and a button, under the big one. */
+.ar-cta-slim { margin-top: var(--space-4); padding: clamp(1.25rem, 3vw, 2rem) clamp(1.5rem, 4vw, 3rem); border-radius: var(--radius-lg); }
+.ar-cta-slim > div { flex-basis: 18rem; }
+.ar-cta-slim h2 { margin: 0; font-family: var(--font-ui); font-weight: 700; font-size: var(--text-lg); letter-spacing: 0; line-height: 1.25; }
+.ar-cta-slim p { margin-top: var(--space-1); }
+.ar-window-title { margin: 0; font-family: var(--font-ui); font-weight: 700; font-size: var(--text-base); letter-spacing: 0; line-height: 1.3; }
+.ar-window-pad { padding: var(--space-5); }
+.ar-window-pad > * + * { margin-top: var(--space-4); }
+.ar-window-pad .ar-result-banner { margin-bottom: 0; }
 
 /* ---------------------------------------------------------------
-   Homepage hero
+   Homepage: the situations window, the search bar, guide tiles
 --------------------------------------------------------------- */
-.ar-hero {
-  background: var(--paper-raised); border-bottom: 1px solid var(--line);
-  padding: var(--space-8) var(--page-pad) var(--space-7); text-align: left; position: relative;
+.ar-situations { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-5); }
+.ar-situation {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: 4.2rem; padding: var(--space-3) var(--space-4); background: var(--paper); border: 1px solid var(--line);
+  border-radius: var(--radius-md); font-size: var(--text-md); font-weight: 600; color: var(--ink); text-align: left; cursor: pointer;
 }
-.ar-hero-grid {
-  max-width: var(--page-max); margin: 0 auto;
-  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-7); align-items: start;
-}
-.ar-hero-inner { max-width: 700px; }
-.ar-hero-grid > :last-child { justify-self: end; width: 100%; max-width: 580px; }
-@media (max-width: 860px) {
-  .ar-hero { padding-top: var(--space-7); }
-  .ar-hero-grid > :last-child { justify-self: stretch; max-width: none; }
-  .ar-hero-grid { grid-template-columns: 1fr; gap: var(--space-6); }
-}
-.ar-hero-headline {
-  font-family: var(--font-display); font-weight: 800; color: var(--ink);
-  font-size: var(--text-hero); line-height: 1.1; letter-spacing: -0.015em; margin: 0 0 var(--space-4);
-}
-.ar-hero-sub { font-size: var(--text-md); color: var(--ink-soft); max-width: 34rem; line-height: 1.55; margin: 0 0 var(--space-5); }
-.ar-hero-cta {
-  display: inline-flex; align-items: center; gap: 0.6rem;
-  background: var(--brand); color: #fff; border: 1px solid var(--brand); border-radius: var(--radius-sm);
-  padding: 0.8rem 1.3rem; font-weight: 600; font-size: var(--text-md); cursor: pointer; text-decoration: none;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-.ar-hero-cta:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
-.ar-root a.ar-btn-primary, .ar-root a.ar-btn-primary:hover,
-.ar-root a.ar-hero-cta, .ar-root a.ar-hero-cta:hover { color: #fff; text-decoration: none; }
-.ar-hero-meta { font-size: var(--text-sm); color: var(--ink-soft); margin: var(--space-3) 0 0; }
+.ar-situation::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; border-top: 2px solid var(--brand); border-right: 2px solid var(--brand); transform: rotate(45deg); }
+.ar-situation:hover { background: var(--brand-tint); border-color: var(--brand); color: var(--brand); }
+@media (max-width: 900px) { .ar-situations { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .ar-situations { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); } }
 
 .ar-secondary-search summary {
-  color: var(--brand); font-size: var(--text-sm); cursor: pointer; text-decoration: underline;
-  text-underline-offset: 0.2em; list-style: none; display: inline-block; margin-top: var(--space-5);
+  display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: var(--space-3); color: var(--tone-fg); font-size: var(--text-sm);
+  cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; list-style: none;
 }
 .ar-secondary-search summary::-webkit-details-marker { display: none; }
 .ar-secondary-search[open] summary { margin-bottom: var(--space-3); }
 
 .ar-searchbar {
-  max-width: 620px; background: var(--paper-raised);
-  border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: 0.4rem;
+  max-width: 640px; background: var(--paper-raised); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 0.4rem;
   display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: stretch;
 }
-.ar-search-field { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.7rem; border-radius: var(--radius-sm); }
+.ar-search-field { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 0.5rem; padding: 0.15rem 0.7rem; border-radius: var(--radius-sm); }
 .ar-search-field select, .ar-search-field input {
-  border: none; background: transparent; font-size: var(--text-base); color: var(--ink); width: 100%; outline: none;
+  border: none; background: transparent; font-size: var(--text-base); color: var(--ink); width: 100%; outline: none; min-height: 2.5rem;
 }
 .ar-search-divider { width: 1px; background: var(--line); margin: 0.4rem 0; }
 .ar-search-btn {
-  background: var(--brand); color: #fff; border: none; border-radius: var(--radius-sm); padding: 0 1.3rem;
+  background: var(--brand); color: #fff; border: none; border-radius: var(--radius-pill); padding: 0 1.4rem; min-height: 2.75rem;
   display: flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: var(--text-base); font-weight: 600;
 }
 .ar-search-btn:hover { background: var(--brand-dark); }
 
-/* The list of situations beside the headline. Each row starts the check. */
-.ar-situations { background: var(--paper-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; }
-.ar-situations-title { margin: 0; padding: var(--space-4) var(--space-5) var(--space-3); font-size: var(--text-md); }
-.ar-situation {
-  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--space-3);
-  background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0;
-  padding: 0.8rem var(--space-5); font-size: var(--text-base); color: var(--ink); text-align: left; cursor: pointer;
-}
-.ar-situation::after {
-  content: ''; width: 0.45rem; height: 0.45rem; flex-shrink: 0; margin-right: 0.2rem;
-  border-top: 2px solid var(--brand); border-right: 2px solid var(--brand); transform: rotate(45deg);
-}
-.ar-situation:hover { background: var(--brand-tint); color: var(--brand); }
-
-/* ---------------------------------------------------------------
-   Homepage: guides list, example result, practitioner strip
---------------------------------------------------------------- */
+/* Guides: a list with rules (the guides page) and tiles (the homepage). */
 .ar-guides, .ar-prose ul.ar-guides { list-style: none; margin: 0; padding: 0; }
 .ar-prose .ar-guides li { margin-bottom: 0; }
 .ar-guides li { border-top: 1px solid var(--line); }
@@ -302,44 +393,29 @@ html, body { margin: 0; padding: 0; height: 100%; }
 .ar-root .ar-guides a { display: block; padding: var(--space-3) 0; text-decoration: none; color: var(--ink); }
 .ar-guides li:first-child a { padding-top: 0; }
 .ar-guides-title { display: block; font-weight: 700; color: var(--brand); }
-.ar-root .ar-guides a:hover .ar-guides-title { text-decoration: underline; text-underline-offset: 0.2em; }
+.ar-root .ar-guides a:hover .ar-guides-title, .ar-root .ar-guide-cards a:hover .ar-guides-title { text-decoration: underline; text-underline-offset: 0.2em; }
 .ar-guides-desc { display: block; color: var(--ink-soft); font-size: var(--text-sm); margin-top: 0.15rem; max-width: 40rem; }
-.ar-more-link { display: inline-block; margin-top: var(--space-4); font-weight: 600; }
-
-.ar-homepage-result-preview { background: var(--brand-dark); color: #fff; padding: var(--space-7) 0; }
-.ar-result-preview-inner {
-  max-width: calc(var(--page-max) + 2 * var(--page-pad)); margin: 0 auto; padding: 0 var(--page-pad);
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-7); align-items: center;
+.ar-guide-cards { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.ar-root .ar-guide-cards a {
+  display: flex; flex-direction: column; gap: var(--space-2); height: 100%; padding: clamp(1.1rem, 2.2vw, 1.6rem);
+  background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); text-decoration: none; color: var(--ink);
 }
-.ar-homepage-result-preview h2 { color: #fff; font-size: var(--text-xl); line-height: 1.2; margin: 0 0 var(--space-3); }
-.ar-homepage-result-preview p { color: var(--on-dark); margin: 0; max-width: 30rem; }
-@media (max-width: 800px) {
-  .ar-result-preview-inner { grid-template-columns: 1fr; gap: var(--space-5); }
-}
-
-.ar-practitioner-banner {
-  background: var(--paper-raised); border-top: 1px solid var(--line); padding: var(--space-5);
-  display: flex; align-items: center; justify-content: center; gap: var(--space-4); flex-wrap: wrap; text-align: center;
-}
-.ar-root a.ar-practitioner-banner-cta {
-  background: var(--brand); color: #fff; font-weight: 600; text-decoration: none;
-  padding: 0.6rem 1.2rem; border-radius: var(--radius-sm); white-space: nowrap;
-}
-.ar-root a.ar-practitioner-banner-cta:hover { background: var(--brand-dark); color: #fff; }
+.ar-root .ar-guide-cards a:hover { border-color: var(--brand); }
+.ar-guide-cards .ar-guides-title { font-size: var(--text-md); line-height: 1.3; }
+@media (max-width: 1000px) { .ar-guide-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .ar-guide-cards { grid-template-columns: minmax(0, 1fr); } }
+.ar-more-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: var(--space-4); }
 
 /* Homepage sections stay hidden while the sign-in check decides what to show
    a visitor who looks signed in. See lib/sessionHint.js. */
-html.ar-session-pending .ar-hero,
-html.ar-session-pending .ar-home-band,
-html.ar-session-pending .ar-homepage-result-preview,
-html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
+html.ar-session-pending .ar-home-landing { visibility: hidden; }
 
 /* ---------------------------------------------------------------
    Quiz and results
 --------------------------------------------------------------- */
 .ar-section { max-width: calc(var(--page-max) + 2 * var(--page-pad)); margin: 0 auto; padding: var(--space-7) var(--page-pad); }
 @media (max-width: 640px) {
-  .ar-section { padding: var(--space-6) var(--space-4); }
+  .ar-section { padding: var(--space-6) var(--page-pad); }
 }
 .ar-section h2 { font-size: var(--text-lg); margin: 0 0 var(--space-4); }
 
@@ -350,35 +426,52 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 @keyframes ar-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes ar-step-in { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
 
+/* The "Back" button that sits on the band, where the small label usually goes. */
+.ar-eyebrow .ar-back {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.3rem; padding: 0 1rem;
+  background: transparent; color: var(--tone-fg); border: 1px solid var(--tone-soft); border-radius: var(--radius-pill);
+  font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer;
+}
+.ar-eyebrow .ar-back:hover { background: var(--paper-raised); }
+/* A stack of answers, one under the other, each the full width of its card. */
+.ar-options { display: flex; flex-direction: column; gap: 0.6rem; }
+.ar-options .ar-chip { width: 100%; min-height: 2.75rem; }
+/* Who a request is going to, at the top of the request screen. */
+.ar-who { display: flex; gap: 0.75rem; align-items: center; padding-bottom: var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+/* The earliest time on offer, with a button to take it. */
+.ar-earliest {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap;
+  background: var(--brand-tint); color: var(--brand-dark); border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4); margin-bottom: var(--space-5); font-size: var(--text-sm);
+}
+
 /* Answer buttons. */
 .ar-chip-row { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: flex-start; }
 .ar-chip {
-  background: var(--paper-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
-  padding: 0.75rem 1rem; font-size: var(--text-base); cursor: pointer; color: var(--ink); text-align: left;
+  background: var(--paper-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  padding: 0.85rem 1.15rem; font-size: var(--text-base); cursor: pointer; color: var(--ink); text-align: left;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
 .ar-chip:hover { border-color: var(--brand); background: var(--brand-tint); }
 .ar-chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
-.ar-type-row { display: flex; gap: var(--space-5); flex-wrap: wrap; margin-bottom: var(--space-5); border-bottom: 1px solid var(--line); }
+.ar-type-row { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-5); }
 .ar-type-chip {
-  border: none; background: transparent; border-radius: 0; padding: 0 0 0.6rem; font-size: var(--text-sm);
-  cursor: pointer; color: var(--ink-soft); border-bottom: 2px solid transparent; margin-bottom: -1px;
+  border: 1px solid var(--line-strong); background: var(--paper-raised); border-radius: var(--radius-pill); padding: 0.45rem 1.1rem;
+  min-height: 2.4rem; font-size: var(--text-sm); cursor: pointer; color: var(--ink-soft);
 }
-.ar-type-chip.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 700; }
+.ar-type-chip:hover { border-color: var(--brand); color: var(--brand); }
+.ar-type-chip.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; font-weight: 700; }
 
 .ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4); }
 
-/* A result is a statement with a coloured edge, not a box. */
-.ar-result-banner { border-left: 4px solid var(--line); padding: 0.1rem 0 0.1rem var(--space-4); margin-bottom: var(--space-5); }
-.ar-result-banner-on-dark {
-  background: var(--paper-raised); border-radius: var(--radius-md);
-  padding: var(--space-5); margin-bottom: 0; color: var(--ink);
+/* A result is a rounded panel with a coloured edge. The colour says what kind of result it is. */
+.ar-result-banner {
+  border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: var(--radius-md);
+  background: var(--paper-raised); padding: var(--space-4) var(--space-5); margin-bottom: var(--space-4);
 }
 .ar-result-label { font-size: var(--text-xs); font-weight: 700; margin-bottom: 0.3rem; display: block; }
 .ar-result-title { font-weight: 700; margin: 0 0 0.4rem; font-size: var(--text-md); line-height: 1.3; color: var(--ink); }
-.ar-homepage-result-preview .ar-result-banner-on-dark p.ar-result-text { color: var(--ink-soft); }
-.ar-homepage-result-preview .ar-result-banner-on-dark p.ar-result-title { color: var(--ink); }
 .ar-result-text { font-size: var(--text-base); color: var(--ink-soft); margin: 0; line-height: 1.55; }
 .ar-result-guides { margin: 0 0 var(--space-6); }
 .ar-result-guides ul { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }
@@ -388,8 +481,8 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
    Panels, tags, buttons, forms
 --------------------------------------------------------------- */
 .ar-card {
-  background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--radius-md);
-  padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; gap: var(--space-2);
+  background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2);
 }
 /* The action sits at the bottom of every card, so a row of cards lines up. */
 .ar-card > .ar-card-action { margin-top: auto; }
@@ -401,37 +494,43 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
   font-family: var(--font-display); font-weight: 800; font-size: var(--text-md); flex-shrink: 0;
 }
 .ar-tag {
-  background: var(--brand-tint); color: var(--brand); border-radius: var(--radius-sm);
-  padding: 0.12rem 0.5rem; font-size: var(--text-xs); font-weight: 500;
+  background: var(--brand-tint); color: var(--brand); border-radius: var(--radius-pill);
+  padding: 0.1rem 0.65rem; font-size: var(--text-xs); font-weight: 600;
 }
 
-.ar-btn-primary {
-  background: var(--brand); color: #fff; border: 1px solid var(--brand); border-radius: var(--radius-sm);
-  padding: 0.65rem 1rem; font-weight: 600; font-size: var(--text-base); cursor: pointer;
+.ar-btn-primary, .ar-btn-ghost, .ar-btn-light {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.4rem;
+  border-radius: var(--radius-pill); font-weight: 600; font-size: var(--text-base); line-height: 1.2;
+  cursor: pointer; text-decoration: none; text-align: center;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
+.ar-btn-primary { background: var(--brand); color: #fff; border: 1px solid var(--brand); padding: 0.65rem 1.4rem; }
 .ar-btn-primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
 .ar-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
 .ar-btn-primary.ar-btn-danger { background: var(--clay); border-color: var(--clay); }
 .ar-btn-primary.ar-btn-danger:hover { background: #8A2F22; border-color: #8A2F22; }
 
-.ar-btn-ghost {
-  background: transparent; border: 1px solid var(--line-strong); color: var(--ink); border-radius: var(--radius-sm);
-  padding: 0.6rem 1rem; font-weight: 600; font-size: var(--text-base); cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
+.ar-btn-ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--ink); padding: 0.6rem 1.3rem; }
 .ar-btn-ghost:hover { border-color: var(--ink); background: var(--paper); }
 .ar-btn-ghost:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* The button on a dark band: white with dark text. */
+.ar-btn-light { background: #FFFFFF; border: 1px solid #FFFFFF; color: var(--brand-dark); padding: 0.65rem 1.4rem; font-weight: 700; }
+.ar-btn-light:hover { background: var(--brand-tint); border-color: var(--brand-tint); }
+.ar-root a.ar-btn-light, .ar-root a.ar-btn-light:hover { color: var(--brand-dark); text-decoration: none; }
+/* The big version, for the main button on a landing page. */
+.ar-btn-lg { min-height: 3.1rem; padding-left: 1.8rem; padding-right: 1.8rem; font-weight: 700; }
+
+.ar-root a.ar-btn-primary, .ar-root a.ar-btn-primary:hover { color: #fff; text-decoration: none; }
 .ar-slot {
-  border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 0.6rem; text-align: center;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-pill); padding: 0.6rem; text-align: center;
   cursor: pointer; font-size: var(--text-base);
 }
 .ar-slot:hover { border-color: var(--brand); background: var(--brand-tint); }
 .ar-slot.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
 .ar-input, .ar-select, .ar-textarea {
-  width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 0.6rem 0.75rem;
+  width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 0.65rem 0.85rem;
   font-size: var(--text-base); color: var(--ink); background: var(--paper-raised);
 }
 .ar-input:focus, .ar-select:focus, .ar-textarea:focus { border-color: var(--brand); }
@@ -456,10 +555,14 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 .ar-pw-wrap { position: relative; }
 .ar-pw-input { padding-right: 4.2rem; }
 .ar-pw-toggle {
-  position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
-  background: none; border: none; cursor: pointer; padding: 0.4rem 0.6rem;
+  position: absolute; right: 0.2rem; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; min-width: 2.75rem;
+  background: none; border: none; cursor: pointer; padding: 0 0.6rem;
   font-size: var(--text-xs); color: var(--ink-soft); border-radius: var(--radius-sm);
 }
+/* A small text button (like "Forgot password?"). The padding makes it easy to tap without moving anything. */
+.ar-link-btn { background: none; border: none; color: var(--brand); font-size: var(--text-xs); cursor: pointer; padding: 0.7rem 0.4rem; margin: -0.7rem -0.4rem; }
+.ar-link-btn:hover { text-decoration: underline; text-underline-offset: 0.2em; }
 .ar-pw-toggle:hover { color: var(--brand); }
 .ar-pw-rules { list-style: none; margin: 0.5rem 0 1.2rem; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
 .ar-pw-rules li { display: flex; align-items: center; gap: 0.4rem; font-size: var(--text-xs); color: var(--ink-soft); }
@@ -512,14 +615,17 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 /* ---------------------------------------------------------------
    Reading pages: about, how we work, privacy, terms, help, contact
 --------------------------------------------------------------- */
-.ar-prose { max-width: 680px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-7); width: 100%; }
-.ar-prose h1 { font-size: var(--text-2xl); margin: 0 0 var(--space-4); }
-.ar-prose h2 { font-size: var(--text-lg); margin: var(--space-6) 0 var(--space-2); }
+.ar-prose { max-width: calc(var(--page-max) + 2 * var(--page-pad)); margin: 0 auto; padding: var(--space-7) var(--page-pad) var(--space-8); width: 100%; }
+.ar-prose > * { max-width: 42rem; }
+.ar-prose h2 { font-size: var(--text-lg); margin: var(--space-7) 0 var(--space-3); }
+.ar-prose > h2:first-child { margin-top: 0; }
 .ar-prose p { line-height: 1.65; color: var(--ink); margin: 0 0 var(--space-3); }
 .ar-prose p.muted { color: var(--ink-soft); font-size: var(--text-sm); }
 .ar-prose ul, .ar-prose ol { line-height: 1.65; padding-left: 1.3rem; margin: 0 0 var(--space-3); }
 .ar-prose li { margin-bottom: 0.3rem; }
-.ar-form-page { max-width: 460px; margin: 0 auto; padding: var(--space-6) var(--space-5); width: 100%; }
+.ar-form-page { max-width: 460px; margin: 0 auto; padding: var(--space-6) var(--space-5) var(--space-8); width: 100%; }
+.ar-pagehead-over + .ar-form-page, .ar-pagehead-over + .ar-section { padding-top: 0; }
+.ar-form-page.ar-quiz-step { max-width: 540px; }
 
 .ar-founder { display: flex; gap: var(--space-4); align-items: center; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 1px solid var(--line); }
 .ar-founder-photo { width: 5rem; height: 5rem; border-radius: var(--radius-md); object-fit: cover; flex-shrink: 0; }
@@ -528,11 +634,11 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 
 .ar-auth-card {
   background: var(--paper-raised); border: 1px solid var(--line);
-  border-radius: var(--radius-lg); padding: var(--space-6) var(--space-5);
+  border-radius: var(--radius-lg); padding: var(--space-6) clamp(1.25rem, 4vw, 2rem);
 }
 .ar-oauth-btn {
-  width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem;
-  background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 2.75rem;
+  background: #fff; border: 1px solid var(--line-strong); border-radius: var(--radius-pill);
   padding: 0.65rem 1rem; font-size: var(--text-base); font-weight: 500;
   color: var(--ink); cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease;
 }
@@ -540,20 +646,18 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 .ar-oauth-divider { display: flex; align-items: center; gap: 0.75rem; margin: var(--space-5) 0; font-size: var(--text-xs); color: var(--ink-soft); }
 .ar-oauth-divider::before, .ar-oauth-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
-/* FAQ: native details, so every answer is in the page. */
+/* Questions: native details, so every answer is in the page. */
+.ar-faq-list { border-top: 1px solid var(--line); }
 .ar-faq { border-bottom: 1px solid var(--line); }
 .ar-faq summary {
-  list-style: none; cursor: pointer; display: flex; justify-content: space-between;
-  align-items: center; gap: 1rem; padding: 1rem 0; font-weight: 600; font-size: var(--text-base); color: var(--ink);
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: var(--space-4);
+  min-height: 2.75rem; padding: var(--space-4) 0; font-weight: 600; font-size: var(--text-md); color: var(--ink);
 }
 .ar-faq summary::-webkit-details-marker { display: none; }
-.ar-faq summary::after {
-  content: ''; width: 0.5rem; height: 0.5rem; flex-shrink: 0; margin-top: -0.2rem;
-  border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft);
-  transform: rotate(45deg); transition: transform 0.15s ease;
-}
-.ar-faq[open] summary::after { transform: rotate(-135deg); margin-top: 0.2rem; }
-.ar-prose .ar-faq p { font-size: var(--text-base); color: var(--ink-soft); margin: 0 0 1rem; line-height: 1.55; }
+.ar-faq summary::after { content: '+'; flex: none; font-size: 1.6rem; line-height: 1; color: var(--brand); }
+.ar-faq[open] summary::after { transform: rotate(45deg); }
+.ar-faq p, .ar-prose .ar-faq p { margin: 0 0 var(--space-4); max-width: 40rem; font-size: var(--text-base); line-height: 1.65; color: var(--ink-soft); }
+@media (prefers-reduced-motion: no-preference) { .ar-faq summary::after { transition: transform 150ms ease; } }
 
 .ar-404 { max-width: 480px; margin: var(--space-8) auto; padding: 0 var(--space-5); text-align: center; }
 
@@ -570,6 +674,7 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 /* Practitioner profile: the form beside a live preview of the card directors see. */
 .ar-profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-5); align-items: start; }
 .ar-profile-preview { position: sticky; top: 1.5rem; }
+.ar-profile-preview .ar-card-action { font-size: var(--text-base); padding-left: 0.75rem; padding-right: 0.75rem; }
 @media (max-width: 1060px) {
   .ar-profile-grid { grid-template-columns: minmax(0, 1fr); }
   .ar-profile-preview { position: static; max-width: 420px; }
@@ -609,30 +714,37 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 
 .ar-account-nav { display: flex; flex-direction: column; gap: 0.2rem; }
 .ar-account-nav a, .ar-account-nav button {
-  text-align: left; background: transparent; border: none; padding: 0.55rem 0.7rem; border-radius: var(--radius-sm);
-  font-size: var(--text-base); color: var(--ink); cursor: pointer; text-decoration: none;
+  text-align: left; background: transparent; border: none; padding: 0.55rem 0.9rem; border-radius: var(--radius-pill);
+  font-size: var(--text-base); color: var(--ink); cursor: pointer; text-decoration: none; min-height: 2.3rem;
 }
 .ar-account-nav a.active { background: var(--brand-tint); color: var(--brand); font-weight: 600; }
 .ar-account-nav a:hover, .ar-account-nav button:hover { background: var(--brand-tint); color: var(--brand); }
 .ar-account-nav .logout { color: var(--clay); margin-top: 0.75rem; }
 @media (max-width: 700px) {
-  .ar-account-layout { grid-template-columns: 1fr; }
-  .ar-account-nav { flex-direction: row; overflow-x: auto; }
+  .ar-account-layout { grid-template-columns: 1fr; gap: var(--space-5); padding-top: var(--space-6); }
+  /* On a phone the menu becomes a few rows of small buttons, so nothing hides off the edge. */
+  .ar-account-nav { flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
+  .ar-account-nav a, .ar-account-nav button {
+    display: inline-flex; align-items: center; white-space: nowrap; min-height: 2.3rem;
+    padding: 0.3rem 0.9rem; font-size: var(--text-sm); background: var(--paper-raised); border: 1px solid var(--line);
+  }
+  .ar-account-nav a.active { background: var(--brand-tint); border-color: var(--brand-tint); }
+  .ar-account-nav .logout { margin-top: 0; }
 }
 
 /* One connected readout for a practice, not three separate boxes. */
 .ar-status-bar {
   display: flex; background: var(--paper-raised); border: 1px solid var(--line);
-  border-radius: var(--radius-md); margin-bottom: var(--space-5); overflow: hidden;
+  border-radius: var(--radius-lg); margin-bottom: var(--space-5); overflow: hidden;
 }
 .ar-status-bar-item { flex: 1; padding: var(--space-4) var(--space-5); border-right: 1px solid var(--line); }
 .ar-status-bar-item:last-child { border-right: none; }
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   .ar-status-bar { flex-direction: column; }
   .ar-status-bar-item { border-right: none; border-bottom: 1px solid var(--line); }
   .ar-status-bar-item:last-child { border-bottom: none; }
 }
-.ar-stat-number { font-family: var(--font-display); font-weight: 800; font-size: var(--text-2xl); color: var(--brand); line-height: 1.1; font-variant-ligatures: none; } /* ligatures off, or "Verified" reads as "Verlfied" */
+.ar-stat-number { font-family: var(--font-display); font-weight: 800; font-size: var(--text-stat); color: var(--brand); line-height: 1.1; font-variant-ligatures: none; } /* ligatures off, or "Verified" reads as "Verlfied" */
 .ar-stat-label { font-size: var(--text-sm); color: var(--ink-soft); margin-top: 0.2rem; }
 
 /* Four tiles: four across, then two by two, then one column. Never three and one. */
@@ -654,68 +766,17 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 .ar-quick-action-sub { font-size: var(--text-xs); color: var(--ink-soft); margin-top: 0.1rem; }
 
 /* ---------------------------------------------------------------
-   For practitioners
-   This page pitches membership to a registered liquidator, not to a worried
-   director, so it is the one place allowed to be bolder than the rest of the
-   site: two dark bands, a product window with a shadow, bigger corners and
-   pill buttons. DESIGN.md lists every exception. The tokens, the body font
-   and the rule that examples are labelled and made up are the same as
-   everywhere else.
+   For practitioners: the pictures inside the example window and the cards.
+   The page itself is built from the page kit above. Everything in these
+   pictures is made up, and the page says so wherever it appears.
 --------------------------------------------------------------- */
-.ar-pp {
-  --pp-radius: 22px;
-  --pp-radius-sm: 14px;
-  --pp-pill: 999px;
-  --pp-shadow: 0 36px 70px -28px rgba(3, 20, 22, 0.55);
-  --pp-display: clamp(2rem, 6.1vw, 4.6rem);
-  --pp-title: clamp(1.7rem, 3.8vw, 2.8rem);
-  --pp-stat: clamp(2rem, 3.4vw, 2.4rem);
-  /* How far the product window hangs below the dark opening band. */
-  --pp-overlap: 7rem;
-  --pp-gap: clamp(3.5rem, 7vw, 6rem);
-}
-
-/* The opening band. */
-/* flow-root keeps the window's negative bottom margin inside this band, so the
-   dark colour stops partway down the window instead of at its bottom edge. */
-.ar-pp-hero { display: flow-root; background: var(--brand-dark); color: #fff; padding-top: var(--space-7); }
-.ar-pp-eyebrow { margin: 0 0 var(--space-4); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-dark); }
-.ar-pp-h1 {
-  margin: 0 0 var(--space-5); max-width: 13em; font-family: var(--font-display); font-weight: 800;
-  font-size: var(--pp-display); line-height: 1.01; letter-spacing: -0.02em; color: #fff;
-}
-.ar-pp-h1 span { color: var(--on-dark); }
-.ar-pp-lead { margin: 0 0 var(--space-5); max-width: 36rem; font-size: var(--text-md); line-height: 1.55; color: var(--on-dark); }
-.ar-pp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }
-.ar-root a.ar-pp-btn {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 2.9rem; padding: 0 1.8rem;
-  border-radius: var(--pp-pill); background: #fff; color: var(--brand-dark);
-  font-size: var(--text-base); font-weight: 700; text-decoration: none; white-space: nowrap;
-}
-.ar-root a.ar-pp-btn:hover { background: var(--brand-tint); color: var(--brand-dark); }
-.ar-root a.ar-pp-link-light { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font-size: var(--text-base); font-weight: 500; }
-.ar-root a.ar-pp-link-light:hover { color: #fff; text-decoration-thickness: 2px; }
-.ar-pp-meta { margin: var(--space-3) 0 0; font-size: var(--text-sm); color: var(--on-dark); }
-
-/* The example product window. It hangs over the bottom edge of the dark band. */
-.ar-pp-window {
-  position: relative; z-index: 2; margin: var(--space-8) 0 calc(-1 * var(--pp-overlap));
-  background: var(--paper-raised); color: var(--ink); border-radius: var(--pp-radius);
-  box-shadow: var(--pp-shadow); overflow: hidden;
-}
-.ar-pp-window-bar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-5); background: var(--paper); border-bottom: 1px solid var(--line); font-size: var(--text-sm);
-}
-.ar-pp-soft { color: var(--ink-soft); }
-.ar-pp-window-bar .ar-pp-chip { border-radius: 12px; }
 .ar-pp-window-body { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
 .ar-pp-list { border-right: 1px solid var(--line); }
 .ar-pp-row { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
 .ar-pp-row:last-child { border-bottom: 0; }
 .ar-pp-row-on { background: var(--brand-tint); }
 .ar-pp-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
-.ar-pp-row-top .ar-pp-soft { font-size: var(--text-xs); }
+.ar-pp-row-top .ar-soft { font-size: var(--text-xs); }
 .ar-pp-row-co { margin: 0.1rem 0 var(--space-2); color: var(--ink-soft); }
 .ar-pp-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .ar-pp-chips-top { margin-top: var(--space-3); }
@@ -723,7 +784,7 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 .ar-pp-pane-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
 .ar-pp-pane-title { font-size: var(--text-lg); font-weight: 700; line-height: 1.2; }
 .ar-pp-pane-sub { margin: var(--space-1) 0 var(--space-4); font-size: var(--text-sm); color: var(--ink-soft); }
-.ar-pp-brief { max-width: 60rem; padding: var(--space-4) var(--space-5); background: var(--paper); border-radius: var(--pp-radius-sm); font-size: var(--text-sm); line-height: 1.55; }
+.ar-pp-brief { max-width: 60rem; padding: var(--space-4) var(--space-5); background: var(--paper); border-radius: var(--radius-md); font-size: var(--text-sm); line-height: 1.55; }
 .ar-pp-brief p { margin: 0; }
 .ar-pp-brief ul { margin: 0 0 var(--space-3); padding-left: 1.2rem; }
 .ar-pp-brief .ar-pp-brief-note { margin-bottom: var(--space-3); font-size: var(--text-xs); line-height: 1.5; color: var(--ink-soft); }
@@ -734,122 +795,39 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
   .ar-pp-list { border-right: 0; border-bottom: 1px solid var(--line); }
   .ar-pp-pane { padding: var(--space-5) var(--space-4) var(--space-5); }
 }
-
-/* The four facts under the window. Each cell is a plain definition, shown
-   as a big word with its label under it. */
-.ar-pp-after-window { padding-top: calc(var(--pp-overlap) + var(--space-6)); }
-.ar-pp-facts {
-  margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
-  background: var(--line); border: 1px solid var(--line); border-radius: var(--pp-radius); overflow: hidden;
-}
-.ar-pp-fact { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--space-2); padding: var(--space-5); background: var(--paper-raised); }
-.ar-pp-fact dt { font-size: var(--text-sm); color: var(--ink-soft); }
-.ar-pp-fact dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--pp-stat); line-height: 1; color: var(--brand); }
-.ar-pp-fact dd.ar-pp-fact-long { font-size: var(--text-xl); }
-@media (max-width: 900px) { .ar-pp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 480px) { .ar-pp-facts { grid-template-columns: minmax(0, 1fr); } }
-
-/* Sections and their titles. */
-.ar-pp-section { padding-top: var(--pp-gap); }
-.ar-pp-section-last { padding-bottom: var(--space-8); }
-.ar-pp-title { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: var(--pp-title); line-height: 1.05; letter-spacing: -0.015em; color: var(--ink); }
-.ar-pp-sub { margin: var(--space-3) 0 0; max-width: 36rem; font-size: var(--text-md); line-height: 1.55; color: var(--ink-soft); }
-
-/* What you get: four cards, each with a small labelled example. */
-.ar-pp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
-.ar-pp-card { display: flex; flex-direction: column; padding: clamp(1.25rem, 2.4vw, 2rem); background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--pp-radius); }
-.ar-pp-card-n { margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 800; font-size: var(--text-xs); letter-spacing: 0.08em; color: var(--brand); }
-.ar-pp-card h3 { margin: 0 0 var(--space-2); font-size: var(--text-lg); line-height: 1.25; }
-.ar-pp-card .ar-pp-card-text { margin: 0; font-size: var(--text-base); line-height: 1.6; color: var(--ink-soft); }
 .ar-pp-preview { margin-top: auto; padding-top: var(--space-5); }
-.ar-pp-tile { padding: var(--space-4); border-radius: var(--pp-radius-sm); background: var(--paper); font-size: var(--text-sm); line-height: 1.5; }
+.ar-pp-tile { padding: var(--space-4); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-sm); line-height: 1.5; }
 .ar-pp-note { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: var(--ink-soft); }
 .ar-pp-profile { display: flex; align-items: center; gap: var(--space-3); }
 .ar-pp-avatar { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 10px; background: var(--brand-tint); color: var(--brand); font-weight: 700; display: flex; align-items: center; justify-content: center; }
 .ar-pp-profile-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .ar-pp-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2); }
-.ar-pp-stat { padding: var(--space-3) var(--space-4); border-radius: var(--pp-radius-sm); background: var(--paper); font-size: var(--text-xs); line-height: 1.35; color: var(--ink-soft); }
+.ar-pp-stat { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--paper); font-size: var(--text-xs); line-height: 1.35; color: var(--ink-soft); }
 .ar-pp-stat strong { display: block; margin-top: 0.25rem; font-family: var(--font-display); font-weight: 800; font-size: var(--text-md); line-height: 1.1; color: var(--ink); }
 .ar-pp-private { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
-@media (max-width: 900px) { .ar-pp-cards { grid-template-columns: minmax(0, 1fr); } }
-
-/* Small labels: status words, tags and example markers. */
-.ar-pp-chip { display: inline-block; padding: 0.05rem 0.65rem; border-radius: var(--pp-pill); background: var(--brand-tint); color: var(--brand); font-size: var(--text-xs); font-weight: 600; line-height: 1.5; }
-.ar-pp-chip-white { background: #fff; }
-.ar-pp-chip-sage { background: var(--sage-tint); color: var(--sage); }
-.ar-pp-chip-amber { background: var(--amber-tint); color: var(--amber); }
-.ar-pp-chip-on { background: var(--brand); color: #fff; }
-.ar-pp-chip-plain { background: #fff; color: var(--ink); font-weight: 400; }
-
-/* How you join. The step numbers come from the list. */
-.ar-pp-steps {
-  list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
-  background: var(--line); border: 1px solid var(--line); border-radius: var(--pp-radius); overflow: hidden; counter-reset: pp-step;
-}
-.ar-pp-steps li { counter-increment: pp-step; padding: var(--space-5); background: var(--paper-raised); }
-.ar-pp-steps li::before {
-  content: 'Step ' counter(pp-step); display: inline-block; margin-bottom: var(--space-3); padding: 0.05rem 0.7rem;
-  border-radius: var(--pp-pill); background: var(--brand-tint); color: var(--brand); font-size: var(--text-xs); font-weight: 700;
-}
-.ar-pp-steps h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
-.ar-pp-steps p { margin: 0; font-size: var(--text-sm); line-height: 1.6; color: var(--ink-soft); }
-@media (max-width: 1000px) { .ar-pp-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .ar-pp-steps { grid-template-columns: minmax(0, 1fr); } }
-
-/* Questions. Plain details elements, so they work without any script. */
-.ar-pp-faq-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-6) var(--space-8); align-items: start; }
-.ar-pp-faq details { border-top: 1px solid var(--line); }
-.ar-pp-faq details:last-child { border-bottom: 1px solid var(--line); }
-.ar-pp-faq summary {
-  list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4);
-  min-height: 2.75rem; padding: var(--space-4) 0; font-size: var(--text-md); font-weight: 600;
-}
-.ar-pp-faq summary::-webkit-details-marker { display: none; }
-.ar-pp-faq summary::after { content: '+'; flex: none; font-size: 1.6rem; line-height: 1; color: var(--brand); }
-.ar-pp-faq details[open] summary::after { transform: rotate(45deg); }
-.ar-pp-faq details p { margin: 0 0 var(--space-4); max-width: 40rem; font-size: var(--text-base); line-height: 1.65; color: var(--ink-soft); }
-@media (max-width: 900px) { .ar-pp-faq-layout { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: no-preference) { .ar-pp-faq summary::after { transition: transform 150ms ease; } }
-
-/* The closing call to action. */
-.ar-pp-cta {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5) var(--space-7);
-  padding: clamp(1.75rem, 5.5vw, 4.2rem); background: var(--brand-dark); color: #fff; border-radius: calc(var(--pp-radius) + 10px);
-}
-.ar-pp-cta > div { flex: 1 1 24rem; min-width: 0; }
-.ar-pp-cta h2 {
-  margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 4.4vw, 3.2rem);
-  line-height: 1.02; letter-spacing: -0.02em; color: #fff; text-wrap: balance;
-}
-.ar-pp-cta h2 span { color: var(--on-dark); }
-.ar-pp-cta p { margin: 0; font-size: var(--text-base); color: var(--on-dark); }
-.ar-pp-footnote { margin: var(--space-4) 0 0; text-align: center; font-size: var(--text-sm); color: var(--ink-soft); }
 
 /* ---------------------------------------------------------------
    Guides
 --------------------------------------------------------------- */
 .ar-guide-layout {
-  max-width: calc(var(--page-max) + 2 * var(--page-pad)); margin: 0 auto; padding: var(--space-6) var(--page-pad) var(--space-8);
+  max-width: calc(var(--page-max) + 2 * var(--page-pad)); margin: 0 auto; padding: var(--space-7) var(--page-pad) var(--space-8);
   display: grid; grid-template-columns: minmax(0, 44rem) 17rem; justify-content: space-between; gap: var(--space-7); align-items: start; width: 100%;
 }
 .ar-guide { max-width: 40rem; }
-.ar-guide-crumb { font-size: var(--text-sm); margin: 0 0 var(--space-3); }
-.ar-guide h1 { margin: 0 0 var(--space-3); }
-.ar-guide-lead { font-size: var(--text-md); color: var(--ink-soft); margin: 0 0 var(--space-3); line-height: 1.55; }
-.ar-guide-meta { font-size: var(--text-xs); color: var(--ink-soft); margin: 0 0 var(--space-5); }
-.ar-guide h2 { margin: var(--space-6) 0 var(--space-2); }
+.ar-guide h2 { font-size: var(--text-lg); margin: var(--space-7) 0 var(--space-3); }
+.ar-guide > h2:first-child { margin-top: 0; }
 .ar-guide p, .ar-guide li { line-height: 1.65; }
 .ar-guide p { margin: 0 0 var(--space-3); }
 .ar-guide ul, .ar-guide ol { padding-left: 1.3rem; margin: 0 0 var(--space-3); }
 .ar-guide li { margin-bottom: 0.35rem; }
-.ar-callout { border-left: 4px solid var(--brand); background: var(--brand-tint); padding: var(--space-3) var(--space-4); margin: 0 0 var(--space-4); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.ar-callout { border-left: 6px solid var(--brand); background: var(--brand-tint); padding: var(--space-4) var(--space-5); margin: 0 0 var(--space-4); border-radius: var(--radius-md); }
 .ar-callout p { margin: 0; }
 .ar-callout-warn { border-left-color: var(--clay); background: var(--clay-tint); }
-.ar-sources { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); font-size: var(--text-sm); }
+.ar-sources { margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--line); font-size: var(--text-sm); }
 .ar-sources h2 { font-size: var(--text-md); margin: 0 0 var(--space-2); }
 .ar-sources ul { margin: 0; }
 .ar-guide-aside { position: sticky; top: var(--space-4); display: flex; flex-direction: column; gap: var(--space-4); }
-.ar-aside-box { border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: var(--space-4); background: var(--paper-raised); }
+.ar-aside-box { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); background: var(--paper-raised); }
 .ar-aside-box h2 { font-size: var(--text-md); margin: 0 0 var(--space-2); }
 .ar-aside-box p { font-size: var(--text-sm); margin: 0 0 var(--space-3); }
 .ar-aside-box ul { list-style: none; margin: 0; padding: 0; font-size: var(--text-sm); }
@@ -896,7 +874,7 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 .ar-admin-row-text { min-width: 0; flex: 1; }
 .ar-admin-row-name { font-weight: 700; font-size: var(--text-base); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ar-admin-row-sub { font-size: var(--text-xs); color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ar-admin-badge { flex: none; font-size: var(--text-xs); font-weight: 600; padding: 0.1rem 0.45rem; border-radius: var(--radius-sm); }
+.ar-admin-badge { flex: none; font-size: var(--text-xs); font-weight: 600; padding: 0.1rem 0.6rem; border-radius: var(--radius-pill); }
 .ar-admin-badge.live { background: var(--sage-tint); color: var(--sage); }
 .ar-admin-badge.hidden { background: var(--amber-tint); color: var(--amber); }
 .ar-admin-edit-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-5); align-items: start; }
@@ -914,7 +892,7 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
 .ar-prep-small { font-size: var(--text-xs); color: var(--ink-soft); }
 
 .ar-prep-drop {
-  border: 2px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--paper-raised);
+  border: 2px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--paper-raised);
   padding: var(--space-6) var(--space-5); text-align: center;
   display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
   transition: border-color 120ms ease, background-color 120ms ease;
@@ -956,6 +934,10 @@ html.ar-session-pending .ar-practitioner-banner { visibility: hidden; }
   .ar-prep-row { grid-template-columns: 1.75rem minmax(0, 1fr); }
   .ar-prep-action { grid-column: 2; }
   .ar-prep-drop { padding: var(--space-5) var(--space-4); }
+  /* Bigger touch areas for the two small links in each row. */
+  .ar-prep-file-line { align-items: center; }
+  .ar-prep-remove { display: inline-flex; align-items: center; min-height: 2.3rem; padding: 0 0.6rem; }
+  .ar-prep-how summary { padding: 0.55rem 0; }
 }
 .ar-prep-strip {
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;

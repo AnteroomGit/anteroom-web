@@ -25,7 +25,7 @@ export default function Dropdown({ value, onChange, options, placeholder }) {
         style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%',
           background: 'transparent', border: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer',
-          color: selected ? 'var(--ink)' : 'var(--ink-soft)', padding: 0,
+          color: selected ? 'var(--ink)' : 'var(--ink-soft)', padding: 0, minHeight: '2.5rem',
         }}
       >
         <span>{selected ? selected.label : placeholder}</span>

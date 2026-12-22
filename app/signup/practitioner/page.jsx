@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Mail, Lock } from 'lucide-react';
 import Footer from '../../components/Footer';
 import Header from '../../components/Header';
+import PageHead from '../../components/PageHead';
 import BotCheck from '../../components/BotCheck';
 import PasswordField from '../../components/PasswordField';
 import PasswordRules from '../../components/PasswordRules';
@@ -188,8 +189,11 @@ export default function PractitionerSignup() {
   if (leadState === 'loading') {
     return (
       <div className="ar-root">
-        <Header />
-        <div className="ar-form-page"><p style={{ color: 'var(--ink-soft)' }}>Loading...</p></div>
+        <Header tone="light" />
+        <main>
+          <PageHead align="center" title="List your practice" />
+          <div className="ar-form-page"><p style={{ color: 'var(--ink-soft)' }}>Loading...</p></div>
+        </main>
         <Footer />
       </div>
     );
@@ -198,20 +202,23 @@ export default function PractitionerSignup() {
   if (leadState !== 'valid') {
     return (
       <div className="ar-root">
-        <Header />
-        <div className="ar-form-page">
-          <div className="ar-card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-            <Lock size={34} style={{ color: 'var(--brand)', marginBottom: '0.75rem' }} />
-            <h2 className="ar-h2" style={{ marginTop: 0 }}>Invitation only, for now</h2>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
-              {leadState === 'claimed'
-                ? 'This invitation link has already been used to create an account.'
-                : 'AnteRoom\u2019s practitioner network is currently by invitation only. If you\u2019re expecting a link from us, check your email.'}
-              {' '}Otherwise, you can <a href="/contact?topic=practitioner" style={{ color: 'var(--brand)' }}>request an invitation</a>{' '}
-              or read <a href="/for-practitioners" style={{ color: 'var(--brand)' }}>how AnteRoom works for practitioners</a>.
-            </p>
+        <Header tone="light" />
+        <main>
+          <PageHead align="center" overlap title="List your practice" />
+          <div className="ar-form-page">
+            <div className="ar-card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
+              <Lock size={34} style={{ color: 'var(--brand)', marginBottom: '0.75rem' }} />
+              <h2 className="ar-h2" style={{ marginTop: 0 }}>Invitation only, for now</h2>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
+                {leadState === 'claimed'
+                  ? 'This invitation link has already been used to create an account.'
+                  : 'AnteRoom\u2019s practitioner network is currently by invitation only. If you\u2019re expecting a link from us, check your email.'}
+                {' '}Otherwise, you can <a href="/contact?topic=practitioner" style={{ color: 'var(--brand)' }}>request an invitation</a>{' '}
+                or read <a href="/for-practitioners" style={{ color: 'var(--brand)' }}>how AnteRoom works for practitioners</a>.
+              </p>
+            </div>
           </div>
-        </div>
+        </main>
         <Footer />
       </div>
     );
@@ -219,136 +226,139 @@ export default function PractitionerSignup() {
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-form-page">
-        {step === 'form' && (
-          <>
-            <h1 className="ar-h1" style={{ marginBottom: '0.4rem' }}>List your practice</h1>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-              Set up your login below. Your name and registration number are already filled in from ASIC's register.
-            </p>
-
-            <div className="ar-card" style={{ marginBottom: '1.5rem' }}>
-              <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
-                Flat membership fee, no per-referral or success fees, no pay-to-rank. Full detail
-                at <a href="/how-we-work" style={{ color: 'var(--brand)' }}>How We Work</a>, worth
-                reading before you sign up, and something you're welcome to cite in your own DIRRI.
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="ar-auth-card">
-              <label className="ar-label" htmlFor="signup-name">Full name</label>
-              <input id="signup-name" disabled className="ar-input" value={name} style={{ marginBottom: '0.35rem', opacity: 0.7 }} />
-              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '1rem' }}>
-                Taken from ASIC's register. <a href="/contact" style={{ color: 'var(--brand)' }}>Contact</a> if this needs correcting.
-              </p>
-
-              <label className="ar-label" htmlFor="signup-firm">Firm</label>
-              <input id="signup-firm" required autoComplete="organization" className="ar-input" value={firm} onChange={(e) => setFirm(e.target.value)} style={{ marginBottom: '1rem' }} />
-
-              <label className="ar-label" htmlFor="signup-phone">Phone</label>
-              <input id="signup-phone" autoComplete="tel" className="ar-input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ marginBottom: '1rem' }} placeholder="Optional, needed for calls" />
-
-              <label className="ar-label">If a director wants to reach out, you'd prefer...</label>
-              <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.25rem' }}>
-                {[
-                  { value: 'email', label: 'Email' },
-                  { value: 'call', label: 'A call' },
-                  { value: 'either', label: 'Either' },
-                ].map((opt) => (
-                  <label key={opt.value} className="ar-checkbox-row" style={{ margin: 0, flex: '1 1 auto', justifyContent: 'center', alignItems: 'center', whiteSpace: 'nowrap', border: '1px solid var(--line)', borderRadius: 'var(--radius-md)', padding: '0.5rem 0.4rem', background: contactPreference === opt.value ? 'var(--brand-tint)' : 'transparent' }}>
-                    <input type="radio" name="contactPreference" value={opt.value} checked={contactPreference === opt.value} onChange={() => setContactPreference(opt.value)} />
-                    {opt.label}
-                  </label>
-                ))}
-              </div>
-
-              <label className="ar-label" htmlFor="signup-email">Email</label>
-              <input id="signup-email" required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
-
-              <PasswordField
-                label="Password"
-                value={password}
-                onChange={setPassword}
-                autoComplete="new-password"
-                describedBy="practitioner-password-rules"
-              />
-              <PasswordRules password={password} id="practitioner-password-rules" />
-
-              <label className="ar-label" htmlFor="signup-category">Professional category</label>
-              <select id="signup-category" required className="ar-select" value={category} onChange={(e) => setCategory(e.target.value)} style={{ marginBottom: '1rem' }}>
-                <option value="">Select one</option>
-                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-
-              <label className="ar-label" htmlFor="signup-reg">ASIC Registered Liquidator number</label>
-              <input id="signup-reg" disabled className="ar-input" value={regNumber} style={{ marginBottom: '0.35rem', opacity: 0.7 }} />
-              <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '1.25rem' }}>
-                Taken from ASIC's register.
-              </p>
-
-              <label className="ar-label">What do you actually do? Select all that apply.</label>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
-                {SPECIALTIES.map((s) => (
-                  <label key={s} className="ar-checkbox-row" style={{ margin: 0 }}>
-                    <input type="checkbox" checked={specialties.includes(s)} onChange={() => toggleSpecialty(s)} style={{ marginTop: '0.15rem' }} />
-                    <span style={{ color: 'var(--ink)' }}>{s}</span>
-                  </label>
-                ))}
-              </div>
-
-              <label className="ar-checkbox-row">
-                <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: '0.15rem' }} />
-                <span>
-                  I have read and agree to the <a href="/terms">Terms of Service</a> and{' '}
-                  <a href="/privacy">Privacy Policy</a>.
-                </span>
-              </label>
-
-              <BotCheck key={botKey} checked={botVerified} onChange={setBotVerified} />
-
-              {signupError && (
-                <p role="alert" style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{signupError}</p>
-              )}
-
-              <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={!pwValid || !agreed || !botVerified || submitting}>
-                {submitting ? 'Creating account...' : 'Activate my account'}
-              </button>
-            </form>
-
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '1.25rem' }}>
-              Already have an account? <a href="/login" style={{ color: 'var(--brand)' }}>Log in</a>
-            </p>
-          </>
-        )}
-
-        {step === 'verifying' && (
-          <div className="ar-card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
-            <Mail size={34} style={{ color: 'var(--brand)', marginBottom: '0.75rem' }} />
-            <h2 className="ar-h2" style={{ marginTop: 0 }}>Check your email</h2>
-            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
-              We've sent a real verification link to <strong>{email}</strong>. Click it, then log
-              in.{' '}
-              {autoVerified
-                ? 'Your profile is already verified. Once you are logged in you can finish setting it up.'
-                : 'There was an issue auto-verifying your account, so it\'s been left for manual review instead.'}
-            </p>
-            <a href="/login" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', marginBottom: '0.9rem' }}>
-              Go to login
-            </a>
-            <div>
-              <button className="ar-btn-ghost" onClick={handleResend} disabled={resent}>
-                {resent ? 'Email resent' : "Didn't get it? Resend"}
-              </button>
-              {resendError && (
-                <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginTop: '0.6rem' }}>
-                  Couldn't resend: {resendError}
+      <Header tone="light" />
+      <main>
+        <PageHead
+          align="center"
+          overlap
+          title={step === 'form' ? 'List your practice' : 'Almost there'}
+          lead={step === 'form' ? "Set up your login below. Your name and registration number are already filled in from ASIC's register." : undefined}
+        />
+        <div className="ar-form-page">
+          {step === 'form' && (
+            <>
+              <div className="ar-card" style={{ marginBottom: '1.5rem' }}>
+                <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
+                  Flat membership fee, no per-referral or success fees, no pay-to-rank. Full detail
+                  at <a href="/how-we-work" style={{ color: 'var(--brand)' }}>How We Work</a>, worth
+                  reading before you sign up, and something you're welcome to cite in your own DIRRI.
                 </p>
-              )}
+              </div>
+
+              <form onSubmit={handleSubmit} className="ar-auth-card">
+                <label className="ar-label" htmlFor="signup-name">Full name</label>
+                <input id="signup-name" disabled className="ar-input" value={name} style={{ marginBottom: '0.35rem', opacity: 0.7 }} />
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '1rem' }}>
+                  Taken from ASIC's register. <a href="/contact" style={{ color: 'var(--brand)' }}>Contact</a> if this needs correcting.
+                </p>
+
+                <label className="ar-label" htmlFor="signup-firm">Firm</label>
+                <input id="signup-firm" required autoComplete="organization" className="ar-input" value={firm} onChange={(e) => setFirm(e.target.value)} style={{ marginBottom: '1rem' }} />
+
+                <label className="ar-label" htmlFor="signup-phone">Phone</label>
+                <input id="signup-phone" autoComplete="tel" className="ar-input" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ marginBottom: '1rem' }} placeholder="Optional, needed for calls" />
+
+                <label className="ar-label">If a director wants to reach out, you'd prefer...</label>
+                <div style={{ display: 'flex', gap: '0.6rem', marginBottom: '1.25rem' }}>
+                  {[
+                    { value: 'email', label: 'Email' },
+                    { value: 'call', label: 'A call' },
+                    { value: 'either', label: 'Either' },
+                  ].map((opt) => (
+                    <label key={opt.value} className="ar-checkbox-row" style={{ margin: 0, flex: '1 1 auto', justifyContent: 'center', alignItems: 'center', whiteSpace: 'nowrap', border: '1px solid var(--line)', borderRadius: 'var(--radius-md)', padding: '0.5rem 0.4rem', background: contactPreference === opt.value ? 'var(--brand-tint)' : 'transparent' }}>
+                      <input type="radio" name="contactPreference" value={opt.value} checked={contactPreference === opt.value} onChange={() => setContactPreference(opt.value)} />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
+
+                <label className="ar-label" htmlFor="signup-email">Email</label>
+                <input id="signup-email" required type="email" autoComplete="email" className="ar-input" value={email} onChange={(e) => setEmail(e.target.value)} style={{ marginBottom: '1rem' }} />
+
+                <PasswordField
+                  label="Password"
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete="new-password"
+                  describedBy="practitioner-password-rules"
+                />
+                <PasswordRules password={password} id="practitioner-password-rules" />
+
+                <label className="ar-label" htmlFor="signup-category">Professional category</label>
+                <select id="signup-category" required className="ar-select" value={category} onChange={(e) => setCategory(e.target.value)} style={{ marginBottom: '1rem' }}>
+                  <option value="">Select one</option>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+
+                <label className="ar-label" htmlFor="signup-reg">ASIC Registered Liquidator number</label>
+                <input id="signup-reg" disabled className="ar-input" value={regNumber} style={{ marginBottom: '0.35rem', opacity: 0.7 }} />
+                <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '1.25rem' }}>
+                  Taken from ASIC's register.
+                </p>
+
+                <label className="ar-label">What do you actually do? Select all that apply.</label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
+                  {SPECIALTIES.map((s) => (
+                    <label key={s} className="ar-checkbox-row" style={{ margin: 0 }}>
+                      <input type="checkbox" checked={specialties.includes(s)} onChange={() => toggleSpecialty(s)} style={{ marginTop: '0.15rem' }} />
+                      <span style={{ color: 'var(--ink)' }}>{s}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <label className="ar-checkbox-row">
+                  <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: '0.15rem' }} />
+                  <span>
+                    I have read and agree to the <a href="/terms">Terms of Service</a> and{' '}
+                    <a href="/privacy">Privacy Policy</a>.
+                  </span>
+                </label>
+
+                <BotCheck key={botKey} checked={botVerified} onChange={setBotVerified} />
+
+                {signupError && (
+                  <p role="alert" style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{signupError}</p>
+                )}
+
+                <button type="submit" className="ar-btn-primary" style={{ width: '100%' }} disabled={!pwValid || !agreed || !botVerified || submitting}>
+                  {submitting ? 'Creating account...' : 'Activate my account'}
+                </button>
+              </form>
+
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', textAlign: 'center', marginTop: '1.25rem' }}>
+                Already have an account? <a href="/login" style={{ color: 'var(--brand)' }}>Log in</a>
+              </p>
+            </>
+          )}
+
+          {step === 'verifying' && (
+            <div className="ar-card" style={{ textAlign: 'center', padding: '2rem 1.5rem' }}>
+              <Mail size={34} style={{ color: 'var(--brand)', marginBottom: '0.75rem' }} />
+              <h2 className="ar-h2" style={{ marginTop: 0 }}>Check your email</h2>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1.5rem' }}>
+                We've sent a real verification link to <strong>{email}</strong>. Click it, then log
+                in.{' '}
+                {autoVerified
+                  ? 'Your profile is already verified. Once you are logged in you can finish setting it up.'
+                  : 'There was an issue auto-verifying your account, so it\'s been left for manual review instead.'}
+              </p>
+              <a href="/login" className="ar-btn-primary" style={{ display: 'inline-block', textDecoration: 'none', marginBottom: '0.9rem' }}>
+                Go to login
+              </a>
+              <div>
+                <button className="ar-btn-ghost" onClick={handleResend} disabled={resent}>
+                  {resent ? 'Email resent' : "Didn't get it? Resend"}
+                </button>
+                {resendError && (
+                  <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginTop: '0.6rem' }}>
+                    Couldn't resend: {resendError}
+                  </p>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      </main>
       <Footer />
     </div>
   );

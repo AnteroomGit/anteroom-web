@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ChevronDown, ChevronUp, FileDown } from 'lucide-react';
 import Header from '../../components/Header';
+import PageHead from '../../components/PageHead';
 import Footer from '../../components/Footer';
 import PractitionerAccountNav from '../../components/PractitionerAccountNav';
 import PractitionerBriefing from '../../components/PractitionerBriefing';
@@ -126,11 +127,14 @@ export default function PractitionerAppointments() {
   if (loading) {
     return (
       <div className="ar-root">
-        <Header />
-        <div className="ar-account-layout">
-          <PractitionerAccountNav active="appointments" />
-          <p style={{ color: 'var(--ink-soft)' }}>Loading...</p>
-        </div>
+        <Header tone="dark" />
+        <main>
+          <PageHead eyebrow="Your practice" tone="dark" title="Your appointments" />
+          <div className="ar-account-layout">
+            <PractitionerAccountNav active="appointments" />
+            <p style={{ color: 'var(--ink-soft)' }}>Loading...</p>
+          </div>
+        </main>
         <Footer />
       </div>
     );
@@ -162,121 +166,119 @@ export default function PractitionerAppointments() {
 
   return (
     <div className="ar-root">
-      <Header />
-      <div className="ar-account-layout">
-        <PractitionerAccountNav active="appointments" />
-        <div style={{ maxWidth: 720 }}>
-        <h2>Your appointments</h2>
-        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: '-0.5rem', marginBottom: '1.25rem' }}>
-          Keeping this updated means our monthly check-in is quick, not a guessing game.
-        </p>
+      <Header tone="dark" />
+      <main>
+        <PageHead eyebrow="Your practice" tone="dark" title="Your appointments" lead="Keeping this updated means our monthly check-in is quick, not a guessing game." />
+        <div className="ar-account-layout">
+          <PractitionerAccountNav active="appointments" />
+          <div style={{ maxWidth: 720 }}>
+          {appointments.length === 0 && (
+            <p style={{ color: 'var(--ink-soft)', fontSize: 'var(--text-base)' }}>No referrals yet.</p>
+          )}
 
-        {appointments.length === 0 && (
-          <p style={{ color: 'var(--ink-soft)', fontSize: 'var(--text-base)' }}>No referrals yet.</p>
-        )}
+          {genError && (
+            <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{genError}</p>
+          )}
 
-        {genError && (
-          <p style={{ color: 'var(--clay)', fontSize: 'var(--text-sm)', marginBottom: '1rem' }}>{genError}</p>
-        )}
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          {groups.map((group) => (
-            <div key={group.key}>
-              <p style={{ fontWeight: 700, fontSize: 'var(--text-base)', color: 'var(--brand)', marginBottom: '0.6rem' }}>
-                {group.label}
-              </p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                {group.items.map((a) => {
-            const name = a.clients ? `${a.clients.first_name || ''} ${a.clients.last_name || ''}`.trim() : 'Client';
-            const isOpen = expanded === a.id;
-            return (
-              <div key={a.id} className="ar-card">
-                <div
-                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', cursor: 'pointer' }}
-                  onClick={() => setExpanded(isOpen ? null : a.id)}
-                >
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{name || 'Client'}</div>
-                    <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
-                      {a.triage_summary || 'No summary recorded'}, {a.slot_time}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            {groups.map((group) => (
+              <div key={group.key}>
+                <p style={{ fontWeight: 700, fontSize: 'var(--text-base)', color: 'var(--brand)', marginBottom: '0.6rem' }}>
+                  {group.label}
+                </p>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  {group.items.map((a) => {
+              const name = a.clients ? `${a.clients.first_name || ''} ${a.clients.last_name || ''}`.trim() : 'Client';
+              const isOpen = expanded === a.id;
+              return (
+                <div key={a.id} className="ar-card">
+                  <div
+                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', cursor: 'pointer' }}
+                    onClick={() => setExpanded(isOpen ? null : a.id)}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{name || 'Client'}</div>
+                      <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
+                        {a.triage_summary || 'No summary recorded'}, {a.slot_time}
+                      </div>
+                      {a.financial_report ? (
+                        <span className="ar-tag" style={{ display: 'inline-block', marginTop: '0.3rem' }}>Briefing ready</span>
+                      ) : (docsByAppt[a.id] || []).some(isUsable) ? (
+                        <span className="ar-tag" style={{ display: 'inline-block', marginTop: '0.3rem', background: 'var(--amber-tint)', color: 'var(--amber)' }}>Files in, no briefing yet</span>
+                      ) : null}
                     </div>
-                    {a.financial_report ? (
-                      <span className="ar-tag" style={{ display: 'inline-block', marginTop: '0.3rem' }}>Briefing ready</span>
-                    ) : (docsByAppt[a.id] || []).some(isUsable) ? (
-                      <span className="ar-tag" style={{ display: 'inline-block', marginTop: '0.3rem', background: 'var(--amber-tint)', color: 'var(--amber)' }}>Files in, no briefing yet</span>
-                    ) : null}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                      <select
+                        className="ar-select" style={{ width: 'auto', minWidth: 160 }}
+                        value={a.status} onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => updateStatus(a.id, e.target.value)}
+                      >
+                        {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                      {isOpen ? <ChevronUp size={19} /> : <ChevronDown size={19} />}
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <select
-                      className="ar-select" style={{ width: 'auto', minWidth: 160 }}
-                      value={a.status} onClick={(e) => e.stopPropagation()}
-                      onChange={(e) => updateStatus(a.id, e.target.value)}
-                    >
-                      {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                    {isOpen ? <ChevronUp size={19} /> : <ChevronDown size={19} />}
-                  </div>
+
+                  {isOpen && (
+                    <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--line)', fontSize: 'var(--text-sm)' }}>
+                      {a.notice_type && <p><strong>Notice:</strong> {a.notice_type}{a.notice_date ? ` (dated ${a.notice_date})` : ''}</p>}
+                      {a.notes && <p><strong>Notes from client:</strong> {a.notes}</p>}
+
+                      <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '0.75rem', marginBottom: '1rem' }}>
+                        <button
+                          className="ar-btn-primary"
+                          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+                          onClick={(e) => { e.stopPropagation(); handleGeneratePdf(a.id); }}
+                          disabled={generatingId === a.id}
+                        >
+                          <FileDown size={19} />
+                          {generatingId === a.id ? 'Generating summary...' : 'Download case summary (PDF)'}
+                        </button>
+                      </div>
+
+                      <PractitionerBriefing appointment={a} docs={docsByAppt[a.id] || []} onBuilt={handleBuilt} />
+
+                      <div style={{ marginBottom: '1rem' }}>
+                        <p style={{ fontWeight: 600, marginBottom: '0.3rem' }}>Your private notes</p>
+                        <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginBottom: '0.4rem' }}>
+                          Only you can see this. Never shown to the client.
+                        </p>
+                        <textarea
+                          className="ar-textarea" rows={3}
+                          value={notes[a.id] || ''}
+                          onChange={(e) => setNotes((prev) => ({ ...prev, [a.id]: e.target.value }))}
+                          onClick={(e) => e.stopPropagation()}
+                          placeholder="Your own read on this case, for next time..."
+                          style={{ marginBottom: '0.5rem' }}
+                        />
+                        <button
+                          className="ar-btn-ghost" style={{ width: 'auto' }}
+                          onClick={(e) => { e.stopPropagation(); handleSaveNote(a.id); }}
+                          disabled={savingNoteId === a.id}
+                        >
+                          {savingNoteId === a.id ? 'Saving...' : 'Save note'}
+                        </button>
+                      </div>
+
+                      <p style={{ fontWeight: 600, marginTop: '0.75rem', marginBottom: '0.4rem' }}>Full triage answers</p>
+                      <pre style={{
+                        background: 'var(--paper)', padding: '0.75rem', borderRadius: 'var(--radius-md)',
+                        fontSize: 'var(--text-xs)', overflowX: 'auto', whiteSpace: 'pre-wrap',
+                      }}>
+                        {JSON.stringify(a.triage_answers, null, 2)}
+                      </pre>
+                    </div>
+                  )}
                 </div>
-
-                {isOpen && (
-                  <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--line)', fontSize: 'var(--text-sm)' }}>
-                    {a.notice_type && <p><strong>Notice:</strong> {a.notice_type}{a.notice_date ? ` (dated ${a.notice_date})` : ''}</p>}
-                    {a.notes && <p><strong>Notes from client:</strong> {a.notes}</p>}
-
-                    <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', marginTop: '0.75rem', marginBottom: '1rem' }}>
-                      <button
-                        className="ar-btn-primary"
-                        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-                        onClick={(e) => { e.stopPropagation(); handleGeneratePdf(a.id); }}
-                        disabled={generatingId === a.id}
-                      >
-                        <FileDown size={19} />
-                        {generatingId === a.id ? 'Generating summary...' : 'Download case summary (PDF)'}
-                      </button>
-                    </div>
-
-                    <PractitionerBriefing appointment={a} docs={docsByAppt[a.id] || []} onBuilt={handleBuilt} />
-
-                    <div style={{ marginBottom: '1rem' }}>
-                      <p style={{ fontWeight: 600, marginBottom: '0.3rem' }}>Your private notes</p>
-                      <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', marginBottom: '0.4rem' }}>
-                        Only you can see this. Never shown to the client.
-                      </p>
-                      <textarea
-                        className="ar-textarea" rows={3}
-                        value={notes[a.id] || ''}
-                        onChange={(e) => setNotes((prev) => ({ ...prev, [a.id]: e.target.value }))}
-                        onClick={(e) => e.stopPropagation()}
-                        placeholder="Your own read on this case, for next time..."
-                        style={{ marginBottom: '0.5rem' }}
-                      />
-                      <button
-                        className="ar-btn-ghost" style={{ width: 'auto' }}
-                        onClick={(e) => { e.stopPropagation(); handleSaveNote(a.id); }}
-                        disabled={savingNoteId === a.id}
-                      >
-                        {savingNoteId === a.id ? 'Saving...' : 'Save note'}
-                      </button>
-                    </div>
-
-                    <p style={{ fontWeight: 600, marginTop: '0.75rem', marginBottom: '0.4rem' }}>Full triage answers</p>
-                    <pre style={{
-                      background: 'var(--paper)', padding: '0.75rem', borderRadius: 'var(--radius-md)',
-                      fontSize: 'var(--text-xs)', overflowX: 'auto', whiteSpace: 'pre-wrap',
-                    }}>
-                      {JSON.stringify(a.triage_answers, null, 2)}
-                    </pre>
-                  </div>
-                )}
+              );
+            })}
+                </div>
               </div>
-            );
-          })}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+          </div>
         </div>
-        </div>
-      </div>
+      </main>
       <Footer />
     </div>
   );

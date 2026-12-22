@@ -30,7 +30,8 @@ Open http://localhost:3000.
 | Triage questions and results | `lib/triageQuestions.js` and `app/constants.js`. Change these with care. |
 | Database setup and changes | `supabase-schema.sql` and `supabase-migrations/` |
 | What a director is asked to add before a call, and how files are judged | `lib/documents.js` (the AI side is `lib/documentAi.js`) |
-| The page that pitches AnteRoom to liquidators | `app/for-practitioners/page.jsx`. The `EXAMPLE` block at the top holds the made-up names, dates and figures in the example window. The membership line comes from `lib/pricing.js`. |
+| The page that pitches AnteRoom to liquidators | `app/for-practitioners/page.jsx`. The `EXAMPLE` block at the top holds the made-up names, dates and figures in the example window. The membership line comes from `lib/pricing.js`. Its header has a "For directors" button for anyone who lands there by mistake. |
+| The look of every page (colours, corners, headlines, buttons, the light and dark tones) | `app/globals.css`, `app/components/PageHead.jsx` (the band at the top of a page) and `app/components/Header.jsx` (`tone` and `directorsLink`). The rules are in `DESIGN.md`. |
 | Release label | `lib/build.js` |
 
 ## What is real and what is not

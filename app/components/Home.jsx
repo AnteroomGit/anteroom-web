@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, MapPin, ShieldCheck, Clock, Check } from 'lucide-react';
 import Footer from './Footer';
 import Header from './Header';
+import PageHead from './PageHead';
 import Dropdown from './Dropdown';
 import NotifyForm from './NotifyForm';
 import PractitionerAvatar from './PractitionerAvatar';
@@ -398,199 +399,244 @@ export function PractitionerCard({ p, onBook }) {
 --------------------------------------------------------------- */
 function HomeScreen({ onStart, reason, setReason, location, setLocation, onSearch, onQuickLink, firstName, isPractitioner }) {
   return (
-    <>
-      <div className="ar-hero">
-        <div className="ar-hero-grid">
-          <div className="ar-hero-inner">
-            {firstName ? (
-              <>
-                <h1 className="ar-hero-headline">Welcome back, {firstName}.</h1>
-                <p className="ar-hero-sub">
-                  It is the same free, two-minute check as before, in plain English. Funded by
-                  practitioners, <a href="/how-we-work">never by you</a>.
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="ar-hero-headline">Got a Director Penalty Notice or ATO debt? Find out where you stand.</h1>
-                <p className="ar-hero-sub">
-                  Answer a few questions and get a plain-English read on your situation. If you want
-                  to talk to someone, you can ask a verified registered liquidator for a
-                  consultation, and they will already have your answers. Funded by practitioners,{' '}
-                  <a href="/how-we-work">never by you</a>.
-                </p>
-              </>
-            )}
-            <button className="ar-hero-cta" onClick={onStart}>
+    <main className="ar-home-landing">
+      <section className="ar-hero ar-tone-light">
+        <div className="ar-wrap">
+          <p className="ar-eyebrow">{firstName ? 'Your free check' : 'For company directors'}</p>
+          {firstName ? (
+            <>
+              <h1 className="ar-hero-title">Welcome back, <span>{firstName}.</span></h1>
+              <p className="ar-hero-lead">
+                It is the same free, two-minute check as before, in plain English. Funded by
+                practitioners, <a href="/how-we-work">never by you</a>.
+              </p>
+            </>
+          ) : (
+            <>
+              <h1 className="ar-hero-title">
+                Got a Director Penalty Notice or ATO debt? <span className="ar-line">Find out where you stand.</span>
+              </h1>
+              <p className="ar-hero-lead">
+                Answer a few questions and get a plain-English read on your situation. If you want
+                to talk to someone, you can ask a verified registered liquidator for a
+                consultation, and they will already have your answers. Funded by practitioners,{' '}
+                <a href="/how-we-work">never by you</a>.
+              </p>
+            </>
+          )}
+          <div className="ar-hero-actions">
+            <button className="ar-btn-primary ar-btn-lg" onClick={onStart}>
               {firstName ? 'Answer the questions' : 'Start the free check'} <span aria-hidden="true">&rarr;</span>
             </button>
-            {!firstName && <p className="ar-hero-meta">Free for directors. About two minutes. No account needed.</p>}
-
-            <details className="ar-secondary-search">
-              <summary>Already know who you&apos;re looking for? Search directly</summary>
-              <div className="ar-searchbar">
-                <div className="ar-search-field">
-                  <Search size={19} style={{ color: 'var(--ink-soft)' }} />
-                  <Dropdown
-                    value={reason}
-                    onChange={setReason}
-                    placeholder="What's going on?"
-                    options={REASONS.map((r) => ({ value: r.id, label: r.label }))}
-                  />
-                </div>
-                <div className="ar-search-divider" />
-                <div className="ar-search-field">
-                  <MapPin size={19} style={{ color: 'var(--ink-soft)' }} />
-                  <input placeholder="Suburb or postcode" value={location} onChange={(e) => setLocation(e.target.value)} />
-                </div>
-                <button className="ar-search-btn" onClick={onSearch}>
-                  <Search size={18} /> Search
-                </button>
-              </div>
-            </details>
+            <a href="/guides" className="ar-hero-link">Read the guides</a>
           </div>
+          {!firstName && <p className="ar-hero-meta">Free for directors. About two minutes. No account needed.</p>}
 
-          <div className="ar-situations">
-            <h2 className="ar-situations-title">What&apos;s going on?</h2>
-            {QUICK_LINKS.map((q) => (
-              <button key={q.label} className="ar-situation" onClick={() => onQuickLink(q.category)}>
-                {q.label}
+          <details className="ar-secondary-search">
+            <summary>Already know who you&apos;re looking for? Search directly</summary>
+            <div className="ar-searchbar">
+              <div className="ar-search-field">
+                <Search size={19} style={{ color: 'var(--ink-soft)' }} />
+                <Dropdown
+                  value={reason}
+                  onChange={setReason}
+                  placeholder="What's going on?"
+                  options={REASONS.map((r) => ({ value: r.id, label: r.label }))}
+                />
+              </div>
+              <div className="ar-search-divider" />
+              <div className="ar-search-field">
+                <MapPin size={19} style={{ color: 'var(--ink-soft)' }} />
+                <input placeholder="Suburb or postcode" value={location} onChange={(e) => setLocation(e.target.value)} />
+              </div>
+              <button className="ar-search-btn" onClick={onSearch}>
+                <Search size={18} /> Search
               </button>
-            ))}
+            </div>
+          </details>
+
+          <div className="ar-window">
+            <div className="ar-window-bar">
+              <h2 className="ar-window-title">What&apos;s going on?</h2>
+              <span className="ar-soft">Pick the one closest to yours</span>
+            </div>
+            <div className="ar-situations">
+              {QUICK_LINKS.map((q) => (
+                <button key={q.label} className="ar-situation" onClick={() => onQuickLink(q.category)}>
+                  {q.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="ar-band ar-band-paper ar-home-band">
+      <section className="ar-after-hero" aria-label="At a glance">
         <div className="ar-wrap">
-          <div className="ar-row">
-            <div className="ar-row-head"><h2>How it works</h2></div>
-            <ol className="ar-steps">
-              <li>
-                <div>
-                  <h3>Answer a few questions</h3>
-                  <p>One tap each, about two minutes. You do not need an account to see your result.</p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <h3>Read your result</h3>
-                  <p>
-                    You get a plain-English read of your notice, the deadline that applies and the
-                    option that usually fits. It is general information, not advice.
-                  </p>
-                </div>
-              </li>
-              <li>
-                <div>
-                  <h3>Ask for a consultation if you want one</h3>
-                  <p>
-                    Choose a verified registered liquidator and send a request. They see your answers
-                    first, so you do not start from zero.
-                  </p>
-                </div>
-              </li>
-            </ol>
-          </div>
+          <dl className="ar-facts-band">
+            <div className="ar-fact"><dt>What directors pay</dt><dd>$0</dd></div>
+            <div className="ar-fact"><dt>About how long the check takes</dt><dd>2 min</dd></div>
+            <div className="ar-fact"><dt>Account needed to see your result</dt><dd>No</dd></div>
+            <div className="ar-fact"><dt>Liquidators checked against ASIC&apos;s register</dt><dd>All</dd></div>
+          </dl>
         </div>
-      </div>
+      </section>
 
-      <div className="ar-band ar-band-white ar-home-band">
+      <section className="ar-block">
         <div className="ar-wrap">
-          <div className="ar-row">
-            <div className="ar-row-head"><h2>What you should know</h2></div>
-            <dl className="ar-facts">
-              <div>
-                <dt>It is free for you</dt>
-                <dd>
-                  Directors never pay AnteRoom. Practitioners pay a flat membership fee that does not
-                  depend on how many directors they meet, so nobody can buy a better place in your
-                  results. <a href="/how-we-work">How we work</a>
-                </dd>
-              </div>
-              <div>
-                <dt>Liquidators are checked</dt>
-                <dd>
-                  Each one is checked against ASIC&apos;s register of registered liquidators before their
-                  profile appears. Verified means the registration is real. It does not mean AnteRoom
-                  vouches for their advice.
-                </dd>
-              </div>
-              <div>
-                <dt>Your answers go with you</dt>
-                <dd>
-                  If you ask for a consultation, the liquidator sees your answers and a short summary
-                  first. Nothing is sent until you ask.
-                </dd>
-              </div>
-              <div>
-                <dt>It is not advice</dt>
-                <dd>
-                  AnteRoom gives general information. It cannot tell you whether your company is
-                  insolvent or what to do about it. A liquidator, accountant or lawyer can.
-                </dd>
-              </div>
-            </dl>
+          <h2 className="ar-title">How it works</h2>
+          <ol className="ar-steps ar-steps-3">
+            <li>
+              <h3>Answer a few questions</h3>
+              <p>One tap each, about two minutes. You do not need an account to see your result.</p>
+            </li>
+            <li>
+              <h3>Read your result</h3>
+              <p>
+                You get a plain-English read of your notice, the deadline that applies and the
+                option that usually fits. It is general information, not advice.
+              </p>
+            </li>
+            <li>
+              <h3>Ask for a consultation if you want one</h3>
+              <p>
+                Choose a verified registered liquidator and send a request. They see your answers
+                first, so you do not start from zero.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section className="ar-block">
+        <div className="ar-wrap">
+          <h2 className="ar-title">What you should know</h2>
+          <div className="ar-cards">
+            <article className="ar-feature">
+              <h3>It is free for you</h3>
+              <p className="ar-feature-text">
+                Directors never pay AnteRoom. Practitioners pay a flat membership fee that does not
+                depend on how many directors they meet, so nobody can buy a better place in your
+                results. <a href="/how-we-work">How we work</a>
+              </p>
+            </article>
+            <article className="ar-feature">
+              <h3>Liquidators are checked</h3>
+              <p className="ar-feature-text">
+                Each one is checked against ASIC&apos;s register of registered liquidators before their
+                profile appears. Verified means the registration is real. It does not mean AnteRoom
+                vouches for their advice.
+              </p>
+            </article>
+            <article className="ar-feature">
+              <h3>Your answers go with you</h3>
+              <p className="ar-feature-text">
+                If you ask for a consultation, the liquidator sees your answers and a short summary
+                first. Nothing is sent until you ask.
+              </p>
+            </article>
+            <article className="ar-feature">
+              <h3>It is not advice</h3>
+              <p className="ar-feature-text">
+                AnteRoom gives general information. It cannot tell you whether your company is
+                insolvent or what to do about it. A liquidator, accountant or lawyer can.
+              </p>
+            </article>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="ar-homepage-result-preview ar-dark">
-        <div className="ar-result-preview-inner">
-          <div>
-            <h2>What the check tells you</h2>
+      <section className="ar-block-tint">
+        <div className="ar-wrap ar-row">
+          <div className="ar-row-head">
+            <h2 className="ar-title">What the check tells you</h2>
             <p>
               A plain-English read of your notice, the deadline that applies and the option that
               usually fits. This is an example, not a real result.
             </p>
           </div>
-          <div className="ar-result-banner-on-dark">
-            <span className="ar-result-label" style={{ color: 'var(--brand)' }}>Example result</span>
-            <p className="ar-result-title">Small Business Restructuring may be a strong option</p>
-            <p className="ar-result-text">
-              Your lodgements are up to date and total debts are under $1 million, so the SBR
-              pathway is likely available. Here&apos;s a verified practitioner who can walk you
-              through it.
-            </p>
+          <div className="ar-window">
+            <div className="ar-window-bar">
+              <h3 className="ar-window-title">Your result</h3>
+              <span className="ar-pill ar-pill-amber">Example, not a real result</span>
+            </div>
+            <div className="ar-window-pad">
+              <div className="ar-result-banner" style={{ borderLeftColor: 'var(--sage)' }}>
+                <span className="ar-result-label" style={{ color: 'var(--sage)' }}>Example result</span>
+                <p className="ar-result-title">Small Business Restructuring may be a strong option</p>
+                <p className="ar-result-text">
+                  Your lodgements are up to date and total debts are under $1 million, so the SBR
+                  pathway is likely available. Here&apos;s a verified practitioner who can walk you
+                  through it.
+                </p>
+              </div>
+              <div className="ar-pp-tile">
+                <div className="ar-pp-profile">
+                  <span className="ar-pp-avatar" aria-hidden="true">AE</span>
+                  <div>
+                    <div className="ar-pp-profile-name"><strong>Alex Example</strong> <span className="ar-pill ar-pill-sage">Verified</span></div>
+                    <div className="ar-soft">Example Advisory, Melbourne VIC</div>
+                  </div>
+                </div>
+                <div className="ar-pp-chips ar-pp-chips-top">
+                  <span className="ar-pill">Liquidation</span>
+                  <span className="ar-pill">Small Business Restructuring</span>
+                </div>
+              </div>
+              <p className="ar-pp-note">Example only, not a real practitioner.</p>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="ar-band ar-band-paper ar-home-band">
+      <section className="ar-block">
         <div className="ar-wrap">
-          <div className="ar-row">
-            <div className="ar-row-head">
-              <h2>Guides</h2>
-              <p>Plain-English explainers for directors dealing with the ATO, with sources.</p>
-            </div>
+          <h2 className="ar-title">Guides</h2>
+          <p className="ar-sub">Plain-English explainers for directors dealing with the ATO, with sources.</p>
+          <ul className="ar-guide-cards">
+            {GUIDES.map((g) => (
+              <li key={g.slug}>
+                <a href={`/guides/${g.slug}`}>
+                  <span className="ar-guides-title">{g.title}</span>
+                  <span className="ar-guides-desc">{g.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a className="ar-more-link" href="/guides">All guides</a>
+        </div>
+      </section>
+
+      <section className="ar-block ar-block-last">
+        <div className="ar-wrap">
+          <div className="ar-cta-panel ar-tone-light">
             <div>
-              <ul className="ar-guides">
-                {GUIDES.map((g) => (
-                  <li key={g.slug}>
-                    <a href={`/guides/${g.slug}`}>
-                      <span className="ar-guides-title">{g.title}</span>
-                      <span className="ar-guides-desc">{g.description}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <a className="ar-more-link" href="/guides">All guides</a>
+              <h2>Find out where <span>you stand.</span></h2>
+              <p>Free for directors. About two minutes. No account needed.</p>
             </div>
+            <button className="ar-btn-primary ar-btn-lg" onClick={onStart}>
+              {firstName ? 'Answer the questions' : 'Start the free check'} <span aria-hidden="true">&rarr;</span>
+            </button>
+          </div>
+          <div className="ar-cta-panel ar-cta-slim ar-tone-dark">
+            {isPractitioner ? (
+              <>
+                <div><h2>You&apos;re already listed.</h2></div>
+                <a href="/practitioner/dashboard" className="ar-btn-light">Go to your dashboard</a>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h2>Registered liquidator?</h2>
+                  <p>See how directors reach you through AnteRoom.</p>
+                </div>
+                <a href="/for-practitioners" className="ar-btn-light">List your practice</a>
+              </>
+            )}
           </div>
         </div>
-      </div>
-
-      <div className="ar-practitioner-banner">
-        {isPractitioner ? (
-          <span>You&apos;re already listed. Head to your <a href="/practitioner/dashboard" className="ar-practitioner-banner-cta">dashboard</a>.</span>
-        ) : (
-          <>
-            <span>Registered liquidator?</span>
-            <a href="/for-practitioners" className="ar-practitioner-banner-cta">List your practice</a>
-          </>
-        )}
-      </div>
-    </>
+      </section>
+    </main>
   );
 }
 
@@ -598,24 +644,36 @@ function HomeScreen({ onStart, reason, setReason, location, setLocation, onSearc
 // moment, not competing with a search bar for attention.
 function ReasonSelectScreen({ onPick, onBack }) {
   return (
-    <div className="ar-section ar-quiz-step" style={{ maxWidth: 480 }}>
-      <button className="ar-btn-ghost" style={{ marginBottom: '1.25rem' }} onClick={onBack}>&larr; Back</button>
-      <h2 style={{ marginBottom: '1.1rem' }}>What&apos;s going on?</h2>
-      <div className="ar-chip-row" style={{ flexDirection: 'column' }}>
-        {REASONS.map((r) => (
-          <button key={r.id} className="ar-chip" onClick={() => onPick(r.id)}>
-            {r.label}
-          </button>
-        ))}
+    <main>
+      <PageHead align="center" overlap eyebrow={<BackButton onClick={onBack} />} title="What's going on?" />
+      <div className="ar-form-page ar-quiz-step">
+        <div className="ar-auth-card">
+          <div className="ar-options">
+            {REASONS.map((r) => (
+              <button key={r.id} className="ar-chip" onClick={() => onPick(r.id)}>
+                {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
+    </main>
+  );
+}
+
+// The small "Back" button that sits where the label usually goes, on the band.
+function BackButton({ onClick, children = 'Back' }) {
+  return (
+    <button type="button" className="ar-back" onClick={onClick}>
+      <span aria-hidden="true">&larr;</span> {children}
+    </button>
   );
 }
 
 function ProgressBar({ progress }) {
   return (
-    <div style={{ height: 4, background: 'var(--line)', borderRadius: 4, marginBottom: '1.5rem', overflow: 'hidden' }}>
-      <div style={{ height: '100%', width: `${Math.min(progress, 1) * 100}%`, background: 'var(--brand)', borderRadius: 4, transition: 'width 0.3s ease' }} />
+    <div style={{ height: 4, background: 'var(--line)', borderRadius: 999, marginBottom: '1.5rem', overflow: 'hidden' }}>
+      <div style={{ height: '100%', width: `${Math.min(progress, 1) * 100}%`, background: 'var(--brand)', borderRadius: 999, transition: 'width 0.3s ease' }} />
     </div>
   );
 }
@@ -623,19 +681,21 @@ function ProgressBar({ progress }) {
 function TriageScreen({ step, onAnswer, onBack, progress }) {
   const q = TRIAGE[step];
   return (
-    <div className="ar-section ar-quiz-step" style={{ maxWidth: 480 }}>
-      <button className="ar-btn-ghost" style={{ marginBottom: '1rem' }} onClick={onBack}>&larr; Back</button>
-      <ProgressBar progress={progress} />
-      <h2 style={{ marginBottom: '0.3rem' }}>{q.question}</h2>
-      {q.subtext && <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '1.1rem' }}>{q.subtext}</p>}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: q.subtext ? 0 : '1.1rem' }}>
-        {q.options.map((opt) => (
-          <button key={opt.value} className="ar-chip" onClick={() => onAnswer(step, opt)}>
-            {opt.label}
-          </button>
-        ))}
+    <main>
+      <PageHead align="center" overlap eyebrow={<BackButton onClick={onBack} />} title={q.question} lead={q.subtext} />
+      <div className="ar-form-page ar-quiz-step">
+        <div className="ar-auth-card">
+          <ProgressBar progress={progress} />
+          <div className="ar-options">
+            {q.options.map((opt) => (
+              <button key={opt.value} className="ar-chip" onClick={() => onAnswer(step, opt)}>
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -668,10 +728,11 @@ function ContextScreen({ onAnswer, onBack, progress }) {
   const canContinue = loanAccount && creditorCount && securityInterest;
 
   return (
-    <div className="ar-section ar-quiz-step" style={{ maxWidth: 480 }}>
-      <button className="ar-btn-ghost" style={{ marginBottom: '1rem' }} onClick={onBack}>&larr; Back</button>
+    <main>
+      <PageHead align="center" overlap eyebrow={<BackButton onClick={onBack} />} title="A few more quick details" />
+      <div className="ar-form-page ar-quiz-step">
+        <div className="ar-auth-card">
       <ProgressBar progress={progress} />
-      <h2 style={{ marginBottom: '1.25rem' }}>A few more quick details</h2>
 
       <CompactChoice
         label="Do you personally owe the company money, or does the company owe you?"
@@ -703,12 +764,14 @@ function ContextScreen({ onAnswer, onBack, progress }) {
       />
 
       <button
-        className="ar-btn-primary" disabled={!canContinue} style={{ opacity: canContinue ? 1 : 0.5 }}
+        className="ar-btn-primary" disabled={!canContinue} style={{ width: '100%', opacity: canContinue ? 1 : 0.5 }}
         onClick={() => onAnswer({ loanAccount, creditorCount, securityInterest })}
       >
         Continue
       </button>
-    </div>
+        </div>
+      </div>
+    </main>
   );
 }
 
@@ -754,16 +817,23 @@ function ResultsScreen({ type, setType, onBook, result, returning, onStartNew, p
   const [view, setView] = useState('list');
   const filtered = type === 'All' ? practitioners : practitioners.filter((p) => p.type === type);
   const guideLinks = guidesForResult(result);
+  // The first result card hangs over the bottom edge of the band, so only do
+  // that when there is one. With none, the next block would land on the band.
+  const hasBanner = Boolean(result && (result.notice || result.pathway || result.close || result.calm));
   return (
+    <main>
+      <PageHead
+        overlap={hasBanner ? 'small' : false}
+        eyebrow="Your check"
+        title="Your result"
+        lead={returning ? (
+          <>
+            These are your answers from last time.{' '}
+            <a href="#" onClick={(e) => { e.preventDefault(); onStartNew(); }}>Start a new check</a> if your situation&apos;s changed.
+          </>
+        ) : 'Here is what your answers point to, and the verified practitioners who can talk it through with you.'}
+      />
     <div className="ar-section ar-results-reveal">
-      {returning && (
-        <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginBottom: '1rem' }}>
-          These are your answers from last time.{' '}
-          <a href="#" onClick={(e) => { e.preventDefault(); onStartNew(); }} style={{ color: 'var(--brand)' }}>
-            Start a new check
-          </a> if your situation&apos;s changed.
-        </p>
-      )}
       {result?.notice && (
         <div className="ar-result-banner" style={{ borderLeftColor: 'var(--clay)' }}>
           <p className="ar-result-title">{result.notice.title}</p>
@@ -858,6 +928,7 @@ function ResultsScreen({ type, setType, onBook, result, returning, onStartNew, p
         <PractitionerMap practitioners={filtered} onBook={onBook} />
       )}
     </div>
+    </main>
   );
 }
 
@@ -912,22 +983,22 @@ function BookingScreen({ practitioner, onConfirm, onBack, restored }) {
   }
 
   return (
-    <div className="ar-section" style={{ maxWidth: 520 }}>
-      <button className="ar-btn-ghost" style={{ marginBottom: '1rem' }} onClick={onBack}>&larr; Back to results</button>
+    <main>
+      <PageHead align="center" overlap eyebrow={<BackButton onClick={onBack}>Back to results</BackButton>} title="Request a consultation" />
+      <div className="ar-form-page" style={{ maxWidth: 520 }}>
+      <div className="ar-auth-card">
       {restored && (
-        <div className="ar-card" style={{ marginBottom: '1rem', borderLeft: '3px solid var(--sage)' }}>
-          <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>
+        <div className="ar-callout" style={{ borderLeftColor: 'var(--sage)' }}>
+          <p style={{ fontSize: 'var(--text-sm)' }}>
             Welcome back. Your earlier answers are still here. Just pick a preferred time to continue.
           </p>
         </div>
       )}
-      <div className="ar-card" style={{ marginBottom: '1.25rem' }}>
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-          <PractitionerAvatar url={practitioner.avatar_url} name={practitioner.name} initials={practitioner.initials} />
-          <div>
-            <div style={{ fontWeight: 600 }}>{practitioner.name}</div>
-            <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>{practitioner.title}, {practitioner.firm}</div>
-          </div>
+      <div className="ar-who">
+        <PractitionerAvatar url={practitioner.avatar_url} name={practitioner.name} initials={practitioner.initials} />
+        <div>
+          <div style={{ fontWeight: 600 }}>{practitioner.name}</div>
+          <div style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>{practitioner.title}, {practitioner.firm}</div>
         </div>
       </div>
       <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', margin: '0 0 1.25rem', lineHeight: 1.55 }}>
@@ -936,16 +1007,16 @@ function BookingScreen({ practitioner, onConfirm, onBack, restored }) {
       </p>
 
       {!next ? (
-        <div className="ar-card" role="status" style={{ borderLeft: '3px solid var(--amber)' }}>
-          <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>
+        <div className="ar-callout" role="status" style={{ borderLeftColor: 'var(--amber)', background: 'var(--amber-tint)' }}>
+          <p style={{ fontSize: 'var(--text-sm)' }}>
             {practitioner.name} has no open times in the next {MAX_DAYS_AHEAD} days. Please go back and
             choose another practitioner.
           </p>
         </div>
       ) : (
         <>
-          <div className="ar-card" style={{ marginBottom: '1.25rem', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--text-sm)', color: 'var(--brand)' }}>
+          <div className="ar-earliest">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
               <Clock size={16} aria-hidden="true" />
               <span>Earliest: <strong>{formatDayLong(next.dateISO)} at {next.label}</strong></span>
             </div>
@@ -998,12 +1069,14 @@ function BookingScreen({ practitioner, onConfirm, onBack, restored }) {
           <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)', margin: '0 0 1.25rem' }}>
             Times are in {timeZoneCity(hours)} time.
           </p>
-          <button className="ar-btn-primary" disabled={!ready} style={{ opacity: ready ? 1 : 0.5 }} onClick={() => onConfirm(slot, date)}>
+          <button className="ar-btn-primary" disabled={!ready} style={{ width: '100%', opacity: ready ? 1 : 0.5 }} onClick={() => onConfirm(slot, date)}>
             Continue
           </button>
         </>
       )}
-    </div>
+      </div>
+      </div>
+    </main>
   );
 }
 
@@ -1030,13 +1103,13 @@ function PortalScreen({ practitioner, onDone, onBack }) {
   }
 
   return (
-    <div className="ar-section" style={{ maxWidth: 560 }}>
-      <button className="ar-btn-ghost" style={{ marginBottom: '1rem' }} onClick={onBack}>&larr; Back</button>
-      <h2>Before your consultation</h2>
-      <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', marginTop: '-0.6rem', marginBottom: '1.25rem' }}>
-        Adding this now means {practitioner.name.split(' ')[0]} can review your situation before you meet, rather than starting cold.
-      </p>
-
+    <main>
+      <PageHead
+        align="center" overlap eyebrow={<BackButton onClick={onBack} />} title="Before your consultation"
+        lead={`Adding this now means ${practitioner.name.split(' ')[0]} can review your situation before you meet, rather than starting cold.`}
+      />
+      <div className="ar-form-page" style={{ maxWidth: 560 }}>
+      <div className="ar-auth-card">
       <label className="ar-label" htmlFor={noticeTypeId}>Have you received a notice?</label>
       <select id={noticeTypeId} className="ar-select" value={noticeType} onChange={(e) => setNoticeType(e.target.value)} style={{ marginBottom: '1rem' }}>
         <option value="">Select one</option>
@@ -1071,10 +1144,12 @@ function PortalScreen({ practitioner, onDone, onBack }) {
 
       {error && <p role="alert" className="ar-error-text">{error}</p>}
 
-      <button className="ar-btn-primary" disabled={!consent || submitting} style={{ opacity: consent ? 1 : 0.5 }} onClick={handleConfirm}>
+      <button className="ar-btn-primary" disabled={!consent || submitting} style={{ width: '100%', opacity: consent ? 1 : 0.5 }} onClick={handleConfirm}>
         {submitting ? 'Sending...' : 'Send request'}
       </button>
-    </div>
+      </div>
+      </div>
+    </main>
   );
 }
 
@@ -1083,16 +1158,16 @@ function ConfirmedScreen({ practitioner, slot, date, onHome }) {
   // The time is on the practitioner's clock, which may not be the director's.
   const zoneNote = slot ? ` (${timeZoneCity(practitioner.availability)} time)` : '';
   return (
-    <div className="ar-section" style={{ maxWidth: 480, textAlign: 'center' }}>
+    <main>
+      <PageHead
+        align="center" overlap eyebrow="Done" title="Request sent"
+        lead={`Your request and answers have gone to ${practitioner.name}, ${practitioner.firm}.${when ? ` You asked for ${when}${zoneNote}.` : ''} That is a preference, so nothing is booked until they confirm a time with you.`}
+      />
+      <div className="ar-form-page" style={{ textAlign: 'center' }}>
+      <div className="ar-auth-card">
       <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-md)', background: 'var(--sage-tint)', color: 'var(--sage)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
         <Check size={29} aria-hidden="true" />
       </div>
-      <h2>Request sent</h2>
-      <p style={{ fontSize: 'var(--text-base)', color: 'var(--ink-soft)', marginBottom: '1rem', lineHeight: 1.6 }}>
-        Your request and answers have gone to {practitioner.name}, {practitioner.firm}.
-        {when ? ` You asked for ${when}${zoneNote}.` : ''} That is a preference, so nothing is booked until
-        they confirm a time with you.
-      </p>
       <p style={{ fontSize: 'var(--text-base)', color: 'var(--ink-soft)', marginBottom: '1.5rem', lineHeight: 1.6 }}>
         They&apos;ll see it in their AnteRoom dashboard but may not check it straight away. If your
         deadline is close, speak to a registered liquidator or your accountant today as well.
@@ -1103,7 +1178,9 @@ function ConfirmedScreen({ practitioner, slot, date, onHome }) {
         <a href="/account/appointments" style={{ color: 'var(--brand)' }}>Get ready for your call</a>
       </p>
       <button className="ar-btn-ghost" onClick={onHome}>Back to home</button>
-    </div>
+      </div>
+      </div>
+    </main>
   );
 }
 
@@ -1511,7 +1588,7 @@ export default function Page() {
 
   return (
     <div className="ar-root">
-      <Header confirmBeforeHome={screen !== 'home' && !returningResults} onConfirmedHome={goHome} />
+      <Header tone="light" confirmBeforeHome={screen !== 'home' && !returningResults} onConfirmedHome={goHome} />
 
       {screen === 'home' && holdHomepage && (
         // Blank on purpose, not a spinner. This only ever shows for a beat,
